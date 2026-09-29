@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Contracts\SmsSender;
+use App\Exceptions\SmsDeliveryException;
 use App\Models\OtpCode;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -53,7 +54,13 @@ class PhoneOtpService
             OtpCode::where('phone', $phone)->whereNull('verified_at')->delete();
             OtpCode::create(['phone' => $phone, 'code_hash' => Hash::make($code), 'expires_at' => now()->addMinutes(self::TTL_MINUTES), 'attempts' => 0]);
         });
-        $this->sms->send($phone, "NOVYTAS нэвтрэх код: {$code}. ".self::TTL_MINUTES.' минутын турш хүчинтэй. Кодоо хэнд ч бүү хэлээрэй.');
+        try {
+            // Kept under 70 characters so a Cyrillic message is billed as one SMS.
+            $this->sms->send($phone, "Novytas код: {$code}. ".self::TTL_MINUTES.' минут хүчинтэй. Хэнд ч бүү хэл.');
+        } catch (SmsDeliveryException) {
+            OtpCode::where('phone', $phone)->whereNull('verified_at')->delete();
+            throw ValidationException::withMessages(['phone' => 'SMS илгээж чадсангүй. Хэдэн минутын дараа дахин оролдох эсвэл Google-ээр нэвтэрнэ үү.']);
+        }
     }
 
     /** Consumes the code on success; every wrong guess counts against the code. */

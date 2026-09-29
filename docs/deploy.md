@@ -68,9 +68,19 @@ DB_DATABASE=...  DB_USERNAME=...  DB_PASSWORD=...
 
 [qpay-go-live.md](qpay-go-live.md)-г үзнэ үү.
 
-### SMS (утсаар нэвтрэх)
+### SMS (утсаар нэвтрэх) — Brevo
 
-SMS үйлчилгээ үзүүлэгч сонгогдоогүй байна. Сонгосны дараа түүний driver-ийг `app/Services/Sms/`-д нэмж, `SMS_DRIVER`-ийг тохируулна. Тэр хүртэл production дээр утсаар нэвтрэх сонголт харагдахгүй. Google-ээр нэвтрэх болон зочноор захиалах боломж хэвийн ажиллана.
+1. [brevo.com](https://www.brevo.com) дээр бүртгүүлж, **SMS credits** худалдаж авна (SMS бүр төлбөртэй).
+2. **Settings → SMTP & API → API Keys → Generate a new API key**.
+3. `.env`:
+   ```dotenv
+   SMS_DRIVER=brevo
+   BREVO_API_KEY=xkeysib-...
+   BREVO_SMS_SENDER=NOVYTAS
+   ```
+4. `php artisan config:cache` → `/login` дээр өөрийн дугаараар код авч шалгана.
+
+Анхааруулга: илгээгчийн нэрийг (`NOVYTAS`) зарим оператор дугаараар сольж харуулж болно. Код ирэхгүй бол Brevo → **Transactional → SMS → Logs** хэсгээс шалтгааныг харна. Түлхүүргүй үед production дээр утсаар нэвтрэх сонголт нуугдаж, Google-ээр нэвтрэх болон зочноор захиалах нь хэвийн ажиллана.
 
 ## 5. Шалгах
 

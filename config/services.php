@@ -45,7 +45,11 @@ return [
     // One-time sign-in codes. "log" writes the code to the application log (development only);
     // phone sign-in is hidden in production until a real SMS provider driver is configured.
     'sms' => [
-        'driver' => env('SMS_DRIVER', 'log'),
+        'driver' => env('SMS_DRIVER', 'log'),   // log | brevo
+        'brevo' => [
+            'key' => env('BREVO_API_KEY'),
+            'sender' => env('BREVO_SMS_SENDER', 'NOVYTAS'),   // up to 11 letters or 15 digits
+        ],
     ],
 
 ];
