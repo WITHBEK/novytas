@@ -30,6 +30,7 @@ foreach ([
     '2026_09_29_090000_add_stock_reservation_to_orders.php',
     '2026_09_29_120000_add_customer_accounts.php',
     '2026_09_29_180000_replace_phone_codes_with_passwords.php',
+    '2026_09_29_200000_add_couriers.php',
 ] as $migration) {
     Artisan::call('migrate', ['--path' => 'database/migrations/'.$migration, '--force' => true]);
 }
@@ -37,6 +38,9 @@ Artisan::call('db:seed', ['--class' => CatalogDemoSeeder::class, '--force' => tr
 Admin::factory()->create(['username' => 'browser-test', 'name' => 'Browser Test Admin', 'password' => getenv('ADMIN_TEST_PASSWORD')]);
 $order = Order::factory()->create(['order_number' => 'UI-ORDER-001', 'customer_name' => 'Тест захиалагч']);
 OrderItem::factory()->create(['order_id' => $order->id]);
+$ready = Order::factory()->create(['order_number' => 'UI-DELIVERY-001', 'delivery_address' => 'Сүхбаатар дүүрэг, 8-р хороо, Их тойруу 12, 3-р орц']);
+$ready->forceFill(['payment_status' => 'paid', 'order_status' => 'confirmed'])->save();
+OrderItem::factory()->create(['order_id' => $ready->id, 'product_name' => 'Автомат даралт хэмжигч', 'quantity' => 2]);
 Payment::factory()->create(['order_id' => $order->id, 'provider_response' => ['secret' => 'MUST-NOT-RENDER']]);
 $product = Product::where('slug', 'patient-monitor')->firstOrFail();
 echo json_encode(['product' => $product->id, 'category' => $product->category_id, 'brand' => $product->brand_id, 'order' => $order->id]);

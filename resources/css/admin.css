@@ -393,3 +393,32 @@ a.attention-notice:hover { filter: brightness(0.97); }
 .topbar-count { flex-shrink: 0; white-space: nowrap; }
 @media (max-width: 420px) { .topbar-count { display: none; } }
 .temp-password { font-size: 16px; font-weight: 700; letter-spacing: 1px; user-select: all; }
+
+/* Courier board: phone-first cards */
+.delivery-section { display: grid; gap: 14px; margin-bottom: 32px; }
+.delivery-section h2 { display: flex; align-items: baseline; gap: 8px; margin: 0; font-size: 18px; }
+.delivery-section h2 .muted { font-size: 14px; font-weight: 500; }
+.delivery-card { display: grid; gap: 14px; max-width: 720px; padding: 18px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-background); box-shadow: var(--shadow-card); }
+.delivery-card.is-out { border-color: var(--color-primary); }
+.delivery-card header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.delivery-card header strong { font-size: 15px; font-variant-numeric: tabular-nums; }
+.delivery-address { display: flex; gap: 10px; }
+.delivery-address .icon { flex: 0 0 20px; width: 20px; height: 20px; margin-top: 2px; color: var(--color-primary); }
+.delivery-address p { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
+.delivery-address a { display: inline-block; margin-top: 4px; font-size: 13px; }
+.delivery-call { justify-content: center; gap: 8px; min-height: 48px; font-size: 16px; font-weight: 600; }
+.delivery-call .icon { width: 20px; height: 20px; }
+.delivery-items { display: grid; gap: 6px; margin: 0; padding: 12px 14px; border-radius: 10px; background: var(--color-surface); list-style: none; }
+.delivery-items li { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+.delivery-items b { flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.delivery-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.delivery-actions form { margin: 0; }
+.delivery-actions form:first-child { flex: 1 1 200px; }
+.delivery-actions form:first-child button { width: 100%; min-height: 52px; font-size: 16px; gap: 8px; }
+.delivery-actions button .icon { width: 20px; height: 20px; }
+.delivery-actions form + form button { min-height: 52px; }
+.delivery-empty { max-width: 720px; margin: 0; padding: 18px; border: 1px dashed var(--color-border); border-radius: 14px; color: var(--color-muted); }
+.delivery-done { display: grid; gap: 0; max-width: 720px; margin: 0; padding: 0; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-background); list-style: none; }
+.delivery-done li { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--color-border); font-size: 14px; }
+.delivery-done li:first-child { border-top: 0; }
+.delivery-done span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-muted); }

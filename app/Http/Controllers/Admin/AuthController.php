@@ -15,7 +15,9 @@ class AuthController extends Controller
 {
     public function create(): View|RedirectResponse
     {
-        return Auth::guard('admin')->user()?->is_active ? to_route('admin.dashboard') : view('admin.auth.login');
+        $staff = Auth::guard('admin')->user();
+
+        return $staff?->is_active ? to_route($staff->homeRoute()) : view('admin.auth.login');
     }
 
     public function store(LoginRequest $request): RedirectResponse
@@ -34,7 +36,7 @@ class AuthController extends Controller
         $request->session()->regenerate();
         Auth::guard('admin')->user()->forceFill(['last_login_at' => now()])->save();
 
-        return to_route('admin.dashboard');
+        return to_route(Auth::guard('admin')->user()->homeRoute());
     }
 
     public function destroy(Request $request): RedirectResponse

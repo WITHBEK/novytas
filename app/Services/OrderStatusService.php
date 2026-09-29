@@ -22,6 +22,12 @@ class OrderStatusService
                 throw ValidationException::withMessages(['order_status' => 'Энэ төлөв рүү шилжүүлэх боломжгүй. Хуудсаа шинэчилнэ үү.']);
             }
             $locked->order_status = $next;
+            // Keep the delivery timeline in step when staff move an order by hand.
+            match ($next) {
+                OrderStatus::Shipped => $locked->shipped_at ??= now(),
+                OrderStatus::Delivered => $locked->delivered_at ??= now(),
+                default => null,
+            };
             $locked->save();
             if ($next === OrderStatus::Cancelled) {
                 // Cancelled orders are never shipped, so their held units go back on sale.
