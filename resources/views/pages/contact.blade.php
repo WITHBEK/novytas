@@ -5,7 +5,7 @@
 @php($phones = config('storefront.phones'))
 <div class="page-heading"><div class="container"><x-breadcrumb :items="['Холбоо барих' => null]" /><span class="eyebrow">ЯРИЛЦАХААС ЭХЭЛЦГЭЭЕ</span><h1>Бид танд туслахад бэлэн.</h1><p>Эмнэлгийн тоног төхөөрөмж, эм, эмнэлгийн хэрэгслийн нийлүүлэлт болон хамтын ажиллагааны талаар бидэнтэй холбогдоорой.</p></div></div>
 <section class="container section contact-layout">
-    <div>
+    <div class="contact-card">
         <h2>Холбоо барих мэдээлэл</h2>
         <div class="contact-list">
             @if($phones)
@@ -31,17 +31,16 @@
             @endif
         </div>
     </div>
-    {{-- The map sits beside the address it shows. --}}
-    <x-location-map class="map-card-stacked" />
-</section>
-<div class="container section-tight">
-    <aside class="cooperation-card cooperation-wide" id="cooperation">
-        <div>
-            <span class="eyebrow">ХАМТЫН АЖИЛЛАГАА</span>
-            <h2>Урт хугацааны, харилцан ашигтай түншлэл.</h2>
-            <p>Бид эмнэлэг, клиник, эмийн сангийн сүлжээ, түгээлтийн байгууллагуудтай урт хугацаанд хамтран ажиллахыг эрхэмлэдэг. Гадаадын үйлдвэрлэгч, нийлүүлэгчдийн хувьд Монголын зах зээлд албан ёсны төлөөлөгч, дистрибьютерээр ажиллах бүрэн боломжтой.</p>
-        </div>
+    <aside class="cooperation-card" id="cooperation">
+        <span class="eyebrow">ХАМТЫН АЖИЛЛАГАА</span>
+        <h2>Урт хугацааны, харилцан ашигтай түншлэл</h2>
+        <p>Бид эмнэлэг, клиник, эмийн сангийн сүлжээ, түгээлтийн байгууллагуудтай урт хугацаанд хамтран ажиллахыг эрхэмлэдэг.</p>
+        <p>Гадаадын үйлдвэрлэгч, нийлүүлэгчдийн хувьд Монголын зах зээлд албан ёсны төлөөлөгч, дистрибьютерээр ажиллах бүрэн боломжтой.</p>
+        <ul class="partner-types" aria-label="Хамтран ажилладаг байгууллагууд">
+            @foreach(['Эмнэлэг', 'Клиник', 'Эмийн сан', 'Түгээлтийн байгууллага', 'Гадаадын үйлдвэрлэгч'] as $partner)<li>{{ $partner }}</li>@endforeach
+        </ul>
         @if(config('storefront.email'))<x-email-link class="button button-primary" subject="Хамтын ажиллагааны санал">Санал илгээх <x-icon name="arrow" /></x-email-link>@endif
     </aside>
-</div>
+</section>
+<div class="container section-tight"><x-location-map /></div>
 @endsection

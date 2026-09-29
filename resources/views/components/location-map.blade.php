@@ -7,7 +7,7 @@
 <section {{ $attributes->class("map-card") }} aria-labelledby="map-title">
     <div class="map-card-heading">
         <div><span class="eyebrow">БАЙРШИЛ</span><h2 id="map-title">Манай оффис</h2><p>{{ config('storefront.address') }}</p></div>
-        <a class="button button-outline" href="{{ $directions }}" target="_blank" rel="noopener">Google Maps-д нээх <x-icon name="arrow" /></a>
+        <a class="button button-outline" href="{{ $directions }}" target="_blank" rel="noopener">Google Maps нээх <x-icon name="arrow" /></a>
     </div>
     @if($key)
         {{-- Referrer is required for referrer-restricted Embed API keys. --}}
