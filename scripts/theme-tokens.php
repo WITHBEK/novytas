@@ -101,7 +101,7 @@ function darken(string $hex, string $role): string
         $l = 0.085 + (1 - $l) * 0.95;                           // light surface → dark surface
         $s = $greenish && $s < 0.6 ? 0 : min($s, 0.16);         // pastel greens → neutral; status tints (warning, error) keep their hue
     } elseif ($role === 't' && $l < 0.65) {
-        $accent = $greenish && $s >= 0.35;
+        $accent = $greenish && $s >= 0.35 && $l >= 0.2;   // near-black green body text stays neutral
         $s = $greenish && ! $accent ? 0 : min($s, 0.5);         // green-grey text → neutral; brand green and red stay
         $l = $accent ? 0.62 : 0.93 - $l * 0.5;                  // dark text → light text; brand green as a clear accent, not a pale wash
     } else {
