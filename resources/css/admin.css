@@ -127,6 +127,7 @@ input[type=checkbox], input[type=radio] { flex-shrink: 0; width: 18px; height: 1
 .filters { display: flex; flex-wrap: wrap; align-items: end; gap: 15px; }
 .filters .field { flex: 1 1 135px; }
 .filters .field:first-child { flex-grow: 2; }
+.filters > a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }
 .table-wrap { position: relative; max-width: 100%; overflow-x: auto; border-radius: var(--radius-sm); }
 table { width: 100%; min-width: 600px; border-collapse: collapse; text-align: left; }
 th { padding: 12px; background: var(--color-surface); color: var(--color-muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
