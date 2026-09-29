@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import '@fontsource/montserrat/latin-600.css';
 @source '../views/**/*.blade.php';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 
@@ -92,6 +93,8 @@
 /* Theme toggle and dark-mode tweaks that color tokens alone cannot express */
 .theme-toggle{cursor:pointer}.theme-toggle .theme-icon-sun,[data-theme=dark] .theme-toggle .theme-icon-moon{display:none}[data-theme=dark] .theme-toggle .theme-icon-sun{display:block}
 [data-theme=dark] .topbar{background:var(--s-eff5e9);color:var(--t-muted);border-bottom:1px solid var(--s-line)}[data-theme=dark] .wordmark,[data-theme=dark] .desktop-nav a.active,[data-theme=dark] .desktop-nav a:hover{color:var(--t-ink)}[data-theme=dark] .desktop-nav a.active:after{background:var(--t-ink)}[data-theme=dark] .cart-count{background:var(--s-line);color:var(--t-ink)}
+/* Wordmark: Montserrat SemiBold, Latin only (the word is always NOVYTAS) */
+.wordmark>span:last-child{font-family:'Montserrat',var(--font-sans);font-weight:600;letter-spacing:2.5px}@media(max-width:640px){.wordmark>span:last-child{letter-spacing:1.5px}}
 [data-theme=dark] .brand-emblem{mix-blend-mode:normal}.logo-for-dark,[data-theme=dark] .logo-for-light{display:none}[data-theme=dark] .logo-for-dark{display:inline}
 [data-theme=dark] .product-card img,[data-theme=dark] .main-product-image img,[data-theme=dark] .thumbnails img{filter:brightness(.94)}
 
