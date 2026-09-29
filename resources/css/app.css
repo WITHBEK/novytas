@@ -90,9 +90,24 @@
 @media(max-width:900px){.fact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.fact-grid>div:nth-child(3){border-left:0}.fact-grid>div:nth-child(n+3){border-top:1px solid var(--s-line)}.value-grid{grid-template-columns:1fr}.compliance-layout{grid-template-columns:1fr;gap:32px}}
 @media(max-width:640px){.fact-grid>div{padding:20px 18px}.fact-grid strong{font-size:26px}.direction-grid{grid-template-columns:1fr}.value-grid article,.direction-grid article{padding:22px}.compliance-layout h2{font-size:26px}.legal-list li{padding:16px}.company-facts{grid-template-columns:1fr}.company-facts dt{padding-bottom:4px}.company-facts dd{border-top:0;padding-top:4px}.company-facts dt:first-of-type{border-top:0}.map-card{grid-template-columns:1fr}.map-card-heading{padding:20px;gap:14px}.map-frame,.map-placeholder{border-left:0;border-top:1px solid var(--s-line)}}
 
+/* Boxed navigation: pill buttons inside a rounded tray */
+.desktop-nav{gap:4px;align-self:center;padding:5px;border:1px solid var(--s-line);border-radius:999px;background:var(--s-f5f7f1)}
+.desktop-nav a{padding:9px 16px;border-radius:999px;font-weight:500;transition:background-color .15s,color .15s}
+.desktop-nav a:hover{background:var(--s-ffffff);color:var(--t-green);font-weight:500}
+.desktop-nav a.active{background:var(--s-green);color:var(--t-ffffff);font-weight:600}
+.desktop-nav a.active:after{display:none}
+@media(max-width:1150px){.desktop-nav{gap:2px;padding:4px}.desktop-nav a{padding:8px 11px}}
+
+/* Boxed "why" section: intro card beside numbered advantage cards */
+.why-section>div:first-child{padding:36px;border:1px solid var(--s-line);border-radius:10px;background:var(--s-f5f7f1);position:sticky;top:24px}
+.why-section{gap:40px}.why-grid{gap:16px}
+.why-grid article{padding:24px;border:1px solid var(--s-line);border-radius:8px;background:var(--s-ffffff)}
+.why-grid article>span{display:inline-grid;place-items:center;width:34px;height:34px;margin-bottom:14px;border-radius:50%;background:var(--s-eff5e9);color:var(--t-green);font-size:13px;font-weight:700}
+@media(max-width:640px){.why-section{gap:20px}.why-section>div:first-child{padding:24px;position:static}.why-grid{grid-template-columns:1fr}.why-grid article{padding:20px}}
+
 /* Theme toggle and dark-mode tweaks that color tokens alone cannot express */
 .theme-toggle{cursor:pointer}.theme-toggle .theme-icon-sun,[data-theme=dark] .theme-toggle .theme-icon-moon{display:none}[data-theme=dark] .theme-toggle .theme-icon-sun{display:block}
-[data-theme=dark] .topbar{background:var(--s-eff5e9);color:var(--t-muted);border-bottom:1px solid var(--s-line)}[data-theme=dark] .wordmark,[data-theme=dark] .desktop-nav a.active,[data-theme=dark] .desktop-nav a:hover{color:var(--t-ink)}[data-theme=dark] .desktop-nav a.active:after{background:var(--t-ink)}[data-theme=dark] .cart-count{background:var(--s-line);color:var(--t-ink)}
+[data-theme=dark] .topbar{background:var(--s-eff5e9);color:var(--t-muted);border-bottom:1px solid var(--s-line)}[data-theme=dark] .wordmark,[data-theme=dark] .desktop-nav a.active,[data-theme=dark] .desktop-nav a:hover{color:var(--t-ink)}[data-theme=dark] .desktop-nav a.active{background:var(--s-line)}[data-theme=dark] .cart-count{background:var(--s-line);color:var(--t-ink)}
 /* Wordmark: Montserrat SemiBold, Latin only (the word is always NOVYTAS) */
 .wordmark>span:last-child{font-family:'Montserrat',var(--font-sans);font-weight:600;letter-spacing:2.5px}@media(max-width:640px){.wordmark>span:last-child{letter-spacing:1.5px}}
 [data-theme=dark] .brand-emblem{mix-blend-mode:normal}.logo-for-dark,[data-theme=dark] .logo-for-light{display:none}[data-theme=dark] .logo-for-dark{display:inline}
