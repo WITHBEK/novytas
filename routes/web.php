@@ -1,8 +1,9 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\Auth\CustomerLoginController;
 use App\Http\Controllers\Auth\GoogleLoginController;
-use App\Http\Controllers\Auth\PhoneLoginController;
+use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\HomeController;
@@ -39,18 +40,18 @@ Route::middleware('guest.order')->group(function () {
     Route::get('/orders/{order:order_number}/success', [OrderController::class, 'success'])->block(10, 10)->name('orders.success');
 });
 
-// Customer accounts: phone code or Google. Signing in is optional; guest checkout stays available.
-Route::get('/login', [PhoneLoginController::class, 'show'])->name('login');
-Route::post('/login/phone', [PhoneLoginController::class, 'send'])->middleware('throttle:10,1,login-phone:')->name('login.phone');
-Route::get('/login/verify', [PhoneLoginController::class, 'verifyForm'])->name('login.verify');
-Route::post('/login/verify', [PhoneLoginController::class, 'verify'])->middleware('throttle:20,1,login-verify:')->name('login.verify.store');
-Route::post('/login/resend', [PhoneLoginController::class, 'resend'])->middleware('throttle:10,1,login-phone:')->name('login.resend');
+// Customer accounts: phone + password or Google. Signing in is optional; guest checkout stays available.
+Route::get('/login', [CustomerLoginController::class, 'show'])->name('login');
+Route::post('/login', [CustomerLoginController::class, 'store'])->middleware('throttle:20,1,customer-login:')->name('login.store');
+Route::get('/register', [RegisterController::class, 'show'])->name('register');
+Route::post('/register', [RegisterController::class, 'store'])->middleware('throttle:10,1,customer-register:')->name('register.store');
 Route::get('/auth/google', [GoogleLoginController::class, 'redirect'])->middleware('throttle:20,1,login-google:')->name('auth.google');
 Route::get('/auth/google/callback', [GoogleLoginController::class, 'callback'])->middleware('throttle:20,1,login-google:')->name('auth.google.callback');
 Route::middleware('auth')->group(function () {
-    Route::post('/logout', [PhoneLoginController::class, 'logout'])->name('logout');
+    Route::post('/logout', [CustomerLoginController::class, 'logout'])->name('logout');
     Route::get('/account', [AccountController::class, 'index'])->name('account');
     Route::patch('/account', [AccountController::class, 'update'])->name('account.update');
+    Route::put('/account/password', [AccountController::class, 'password'])->middleware('throttle:10,1,customer-password:')->name('account.password');
 });
 
 require __DIR__.'/admin.php';

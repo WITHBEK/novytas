@@ -51,6 +51,22 @@ class AdminCustomersTest extends TestCase
         $this->assertTrue($user->fresh()->is_active);
     }
 
+    public function test_admin_issues_a_one_time_temporary_password(): void
+    {
+        $user = User::factory()->create(['phone' => '+97699112233']);
+        $old = $user->password;
+        $response = $this->post('/admin/customers/'.$user->id.'/password')->assertRedirect('/admin/customers/'.$user->id);
+        $temporary = $response->getSession()->get('temporary_password');
+        $this->assertMatchesRegularExpression('/^\d{6}$/', $temporary);
+        $this->assertNotSame($old, $user->fresh()->password);
+        $this->get('/admin/customers/'.$user->id)->assertSee($temporary);
+        $this->get('/admin/customers/'.$user->id)->assertDontSee($temporary);
+
+        auth('admin')->logout();
+        $this->post('/login', ['phone' => '99112233', 'password' => $temporary])->assertRedirect('/account');
+        $this->assertAuthenticatedAs($user->fresh(), 'web');
+    }
+
     public function test_admin_cannot_change_customer_identity_and_guests_cannot_see_customers(): void
     {
         $user = User::factory()->create(['phone' => '+97699112233']);

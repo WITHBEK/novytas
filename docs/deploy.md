@@ -68,19 +68,9 @@ DB_DATABASE=...  DB_USERNAME=...  DB_PASSWORD=...
 
 [qpay-go-live.md](qpay-go-live.md)-г үзнэ үү.
 
-### SMS (утсаар нэвтрэх) — Brevo
+### Утас + 6 оронтой кодоор нэвтрэх
 
-1. [brevo.com](https://www.brevo.com) дээр бүртгүүлж, **SMS credits** худалдаж авна (SMS бүр төлбөртэй).
-2. **Settings → SMTP & API → API Keys → Generate a new API key**.
-3. `.env`:
-   ```dotenv
-   SMS_DRIVER=brevo
-   BREVO_API_KEY=xkeysib-...
-   BREVO_SMS_SENDER=NOVYTAS
-   ```
-4. `php artisan config:cache` → `/login` дээр өөрийн дугаараар код авч шалгана.
-
-Анхааруулга: илгээгчийн нэрийг (`NOVYTAS`) зарим оператор дугаараар сольж харуулж болно. Код ирэхгүй бол Brevo → **Transactional → SMS → Logs** хэсгээс шалтгааныг харна. Түлхүүргүй үед production дээр утсаар нэвтрэх сонголт нуугдаж, Google-ээр нэвтрэх болон зочноор захиалах нь хэвийн ажиллана.
+Нэмэлт тохиргоо шаардлагагүй. SMS ашигладаггүй тул хэрэглэгч кодоо мартвал **Админ → Хэрэглэгчид → хэрэглэгч → "Түр код үүсгэх"** дарж, гарсан 6 оронтой кодыг хэрэглэгчид утсаар хэлнэ.
 
 ## 5. Шалгах
 

@@ -165,7 +165,7 @@ try {
         await viewport(width);
         for (const [label, path] of [["home", "/"], ["catalog", "/products"],
             ["product", "/products/patient-monitor"], ["empty-cart", "/cart"],
-            ["about", "/about"], ["news", "/news"], ["contact", "/contact"], ["login", "/login"]]) {
+            ["about", "/about"], ["news", "/news"], ["contact", "/contact"], ["login", "/login"], ["register", "/register"]]) {
             await go(path);
             await inspect(label, width);
         }
@@ -207,6 +207,17 @@ try {
     assert.equal(await evaluate("document.documentElement.dataset.theme"), flippedTheme, "Chosen theme must persist across pages");
     await evaluate('document.querySelector("[data-theme-toggle]").click()');
     await evaluate('localStorage.removeItem("novytas-theme")');
+
+    await go("/register");
+    assert.equal(await evaluate('document.querySelectorAll("#register-password ~ .pin-boxes input").length'), 6, "Code field must split into six boxes");
+    await evaluate('document.getElementById("register-password-1").focus()');
+    for (const digit of "4829157") await call("Input.insertText", { text: digit });
+    assert.equal(await evaluate('document.getElementById("register-password").value'), "482915", "Boxes must fill in order and stop at six digits");
+    await call("Input.dispatchKeyEvent", { type: "keyDown", key: "Backspace", code: "Backspace", windowsVirtualKeyCode: 8 });
+    await call("Input.dispatchKeyEvent", { type: "keyUp", key: "Backspace", code: "Backspace", windowsVirtualKeyCode: 8 });
+    assert.equal((await evaluate('document.getElementById("register-password").value')).length, 5, "Backspace must clear a digit");
+    await evaluate('document.querySelector("#register-password ~ .pin-boxes").parentElement.querySelector("[data-pin-toggle]").click()');
+    assert.equal(await evaluate('document.getElementById("register-password-1").type'), "text", "Eye button must reveal the code");
 
     await go("/products");
     assert.equal(await evaluate('document.querySelector(".filters").open'), false);
@@ -266,7 +277,7 @@ try {
     const report = {
         passed: true, responsivePages: checked.length, widths,
         pages: checked,
-        interactions: ["keyboard mobile menu + Escape restores visible focus", "theme toggle + persistence", "nav pill follows hover","mobile category filter",
+        interactions: ["keyboard mobile menu + Escape restores visible focus", "theme toggle + persistence", "nav pill follows hover", "six-box code input","mobile category filter",
             "gallery selection", "guest add/update/remove", "empty checkout redirect",
             "populated checkout", "pending manual payment check", "fake verified payment confirmation"],
         payment: { driver: "fake", status: state.payment_status, stockBefore: 12, stockAfter: state.stock },

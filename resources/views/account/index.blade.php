@@ -39,8 +39,8 @@
             <ul class="login-methods">
                 <li>
                     <x-icon name="phone" />
-                    <div><strong>Утас</strong><span>{{ $phoneDisplay ?? 'Холбоогүй' }}</span></div>
-                    @if($phoneDisplay)<span class="tag-ok">Баталгаажсан</span>@elseif($canLinkPhone)<a class="text-link" href="{{ route('login', ['link' => 1]) }}">Холбох</a>@endif
+                    <div><strong>Утас + код</strong><span>{{ $user->password ? $phoneDisplay : 'Тохируулаагүй' }}</span></div>
+                    @if($user->password)<span class="tag-ok">Идэвхтэй</span>@endif
                 </li>
                 <li>
                     <x-icon name="globe" />
@@ -48,6 +48,22 @@
                     @if($user->google_id)<span class="tag-ok">Холбогдсон</span>@elseif($canLinkGoogle)<a class="text-link" href="{{ route('auth.google') }}">Холбох</a>@endif
                 </li>
             </ul>
+        </section>
+        <section class="account-card" id="password">
+            <h2>{{ $user->password ? 'Нэвтрэх код солих' : 'Утас, кодоор нэвтрэх' }}</h2>
+            @unless($user->password)<p class="auth-lead">Google-гүйгээр утасны дугаар, 6 оронтой кодоор нэвтрэх боломжтой болно.</p>@endunless
+            <form class="auth-form" method="POST" action="{{ route('account.password') }}" data-lock-submit>
+                @csrf @method('PUT')
+                @if($user->password)
+                    <x-pin-input name="current_password" id="account-current-password" label="Одоогийн код" />
+                @elseif(! $user->phone)
+                    <label for="account-phone">Утасны дугаар</label>
+                    <div class="phone-field"><span aria-hidden="true">+976</span><input id="account-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="9911 2233" maxlength="40" value="{{ old('phone') }}" required @error('phone') aria-invalid="true" @enderror></div>
+                @endif
+                <x-pin-input name="password" id="account-new-password" :label="$user->password ? 'Шинэ код' : '6 оронтой код'" autocomplete="new-password" />
+                <x-pin-input name="password_confirmation" id="account-new-password-confirm" label="Кодоо давтах" autocomplete="new-password" />
+                <button class="button button-outline" type="submit">Хадгалах</button>
+            </form>
         </section>
         <form method="POST" action="{{ route('logout') }}">@csrf<button class="button button-outline logout-button" type="submit">Гарах</button></form>
     </aside>

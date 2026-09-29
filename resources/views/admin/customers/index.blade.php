@@ -13,7 +13,7 @@
 <tr>
     <td><a href="{{ route('admin.customers.show', $customer->id) }}">{{ $customer->name ?: 'Нэргүй' }}</a>@if($customer->email)<small>{{ $customer->email }}</small>@endif</td>
     <td class="nowrap">{{ $customer->phone ?: '—' }}</td>
-    <td>@if($customer->phone)<span class="badge info">Утас</span> @endif @if($customer->google_id)<span class="badge info">Google</span>@endif</td>
+    <td>@if($customer->password)<span class="badge info">Утас</span> @endif @if($customer->google_id)<span class="badge info">Google</span>@endif</td>
     <td>{{ number_format($customer->orders_count) }}</td>
     <td class="nowrap">{{ number_format((int) $customer->paid_total) }} ₮</td>
     <td class="nowrap">{{ $customer->created_at->format('Y-m-d') }}</td>

@@ -6,11 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ListRequest;
 use App\Models\User;
 use App\PaymentStatus;
+use App\Rules\SecurePin;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -21,7 +23,7 @@ class CustomerController extends Controller
     {
         $query = $request->filterQuery($this->withTotals(User::query()), ['name', 'phone', 'email'], ['active' => 'is_active']);
         match ($request->validated('method')) {
-            'phone' => $query->whereNotNull('phone'),
+            'phone' => $query->whereNotNull('password'),
             'google' => $query->whereNotNull('google_id'),
             default => null,
         };
@@ -47,15 +49,38 @@ class CustomerController extends Controller
             if (! $active) {
                 // Sign the customer out everywhere: stored sessions and "remember me" cookies.
                 $customer->forceFill(['remember_token' => Str::random(60)])->save();
-                $sessions = config('session.table', 'sessions');
-                if (Schema::hasTable($sessions)) {
-                    DB::table($sessions)->where('user_id', $customer->id)->delete();
-                }
+                $this->endSessions($customer);
             }
         });
 
         return to_route('admin.customers.show', $customer->id)
             ->with('success', $active ? 'Хэрэглэгчийг идэвхжүүллээ.' : 'Хэрэглэгчийг идэвхгүй болголоо. Тэр дахин нэвтэрч чадахгүй.');
+    }
+
+    /**
+     * The customer forgot their password (there is no SMS/email reset): issue a one-time temporary
+     * password that staff read out by phone. It is shown once and signs the customer out elsewhere.
+     */
+    public function resetPassword(User $customer): RedirectResponse
+    {
+        abort_unless($customer->phone, 422);
+        do {
+            $temporary = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        } while (Validator::make(['pin' => $temporary], ['pin' => new SecurePin])->fails());
+        DB::transaction(function () use ($customer, $temporary) {
+            $customer->forceFill(['password' => $temporary, 'remember_token' => Str::random(60)])->save();
+            $this->endSessions($customer);
+        });
+
+        return to_route('admin.customers.show', $customer->id)->with('temporary_password', $temporary);
+    }
+
+    private function endSessions(User $customer): void
+    {
+        $sessions = config('session.table', 'sessions');
+        if (Schema::hasTable($sessions)) {
+            DB::table($sessions)->where('user_id', $customer->id)->delete();
+        }
     }
 
     private function withTotals(Builder $query): Builder

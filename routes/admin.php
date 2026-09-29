@@ -21,6 +21,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('customers', [Admin\CustomerController::class, 'index'])->name('customers.index');
         Route::get('customers/{customer}', [Admin\CustomerController::class, 'show'])->whereNumber('customer')->name('customers.show');
         Route::patch('customers/{customer}/status', [Admin\CustomerController::class, 'update'])->whereNumber('customer')->name('customers.status');
+        Route::post('customers/{customer}/password', [Admin\CustomerController::class, 'resetPassword'])->whereNumber('customer')->name('customers.password');
         Route::get('payments', [Admin\PaymentController::class, 'index'])->name('payments.index');
     });
 });

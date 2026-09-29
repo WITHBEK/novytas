@@ -6,41 +6,81 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Laravel\Socialite\Contracts\User as SocialUser;
 
 /**
- * Signs customers in with a verified phone or a Google account. When someone is already
- * signed in, the new identity is linked to their account instead of creating another one.
+ * Signs customers in with phone + password or a Google account. When someone is already
+ * signed in, a new sign-in method is linked to their account instead of creating another one.
+ * Phones are not verified (no SMS), so a phone never grants access on its own: only its password does.
  */
 class CustomerAuthService
 {
+    public const LOGIN_FAILED = 'Утасны дугаар эсвэл код буруу байна.';
+
     public function googleEnabled(): bool
     {
         return filled(config('services.google.client_id')) && filled(config('services.google.client_secret'));
     }
 
-    /** $phone must already be verified by PhoneOtpService. */
-    public function signInWithPhone(Request $request, string $phone): User
+    public function register(Request $request, string $name, string $phone, string $password): User
     {
-        $current = $request->user();
-        $user = DB::transaction(function () use ($phone, $current) {
-            $owner = User::where('phone', $phone)->lockForUpdate()->first();
-            if ($current) {
-                if ($owner && ! $owner->is($current)) {
-                    throw ValidationException::withMessages(['code' => 'Энэ дугаар өөр бүртгэлд холбогдсон байна.']);
-                }
-                $current->forceFill(['phone' => $phone, 'phone_verified_at' => now()])->save();
-
-                return $current;
+        $user = DB::transaction(function () use ($name, $phone, $password) {
+            if (User::where('phone', $phone)->lockForUpdate()->exists()) {
+                throw ValidationException::withMessages(['phone' => 'Энэ дугаараар бүртгэл үүссэн байна. Нэвтэрнэ үү.']);
             }
-            $user = $owner ?? new User;
-            $user->forceFill(['phone' => $phone, 'phone_verified_at' => now(), 'is_active' => $owner?->is_active ?? true])->save();
+            $user = new User;
+            $user->forceFill(['name' => $name, 'phone' => $phone, 'password' => $password, 'is_active' => true])->save();
 
             return $user;
         });
 
         return $this->login($request, $user);
+    }
+
+    /** Throttled per phone+IP and per IP; failures never reveal whether the phone exists. */
+    public function attempt(Request $request, string $phone, string $password): User
+    {
+        // A 6-digit code has a million values: cap guesses per phone+IP, per IP, and per phone across all IPs.
+        $keys = ['customer-login:'.hash('sha256', $phone.'|'.$request->ip()) => [5, 60], 'customer-login-ip:'.$request->ip() => [30, 60], 'customer-login-phone:'.hash('sha256', $phone) => [10, 900]];
+        foreach ($keys as $key => [$limit]) {
+            if (RateLimiter::tooManyAttempts($key, $limit)) {
+                throw ValidationException::withMessages(['phone' => 'Олон удаа буруу оролдлоо. '.ceil(RateLimiter::availableIn($key) / 60).' минутын дараа дахин оролдоно уу.']);
+            }
+        }
+        $user = User::where('phone', $phone)->first();
+        // Hash::check runs even without a user so response time does not reveal registered phones.
+        $valid = Hash::check($password, $user?->password ?? '$2y$12$'.str_repeat('a', 53));
+        if (! $user || ! $user->password || ! $valid) {
+            foreach ($keys as $key => [, $decay]) {
+                RateLimiter::hit($key, $decay);
+            }
+            throw ValidationException::withMessages(['phone' => self::LOGIN_FAILED]);
+        }
+        RateLimiter::clear(array_key_first($keys));
+        RateLimiter::clear(array_key_last($keys));
+
+        return $this->login($request, $user);
+    }
+
+    /** Adds or changes phone/password on the signed-in account. Changing an existing password needs the current one. */
+    public function updateCredentials(User $user, ?string $phone, string $password, ?string $current): void
+    {
+        if ($user->password && ! Hash::check((string) $current, $user->password)) {
+            throw ValidationException::withMessages(['current_password' => 'Одоогийн код буруу байна.']);
+        }
+        DB::transaction(function () use ($user, $phone, $password) {
+            if ($phone && $phone !== $user->phone) {
+                if (User::where('phone', $phone)->whereKeyNot($user->id)->lockForUpdate()->exists()) {
+                    throw ValidationException::withMessages(['phone' => 'Энэ дугаар өөр бүртгэлд холбогдсон байна.']);
+                }
+                $user->phone = $phone;
+            }
+            $user->forceFill(['password' => $password, 'remember_token' => Str::random(60)])->save();
+        });
     }
 
     public function signInWithGoogle(Request $request, SocialUser $google): User

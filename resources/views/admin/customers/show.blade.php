@@ -19,11 +19,22 @@
         <section class="panel"><h2>Хэрэглэгч</h2>
             <dl>
                 <dt>Нэр</dt><dd>{{ $customer->name ?: '—' }}</dd>
-                <dt>Утас</dt><dd>{{ $customer->phone ?: '—' }}@if($customer->phone_verified_at) <span class="badge good">Баталгаажсан</span>@endif</dd>
+                <dt>Утас</dt><dd>{{ $customer->phone ?: '—' }}</dd>
                 <dt>Имэйл</dt><dd>{{ $customer->email ?: '—' }}</dd>
-                <dt>Нэвтрэх арга</dt><dd>{{ collect([$customer->phone ? 'Утас' : null, $customer->google_id ? 'Google' : null])->filter()->join(', ') ?: '—' }}</dd>
+                <dt>Нэвтрэх арга</dt><dd>{{ collect([$customer->password ? 'Утас + код' : null, $customer->google_id ? 'Google' : null])->filter()->join(', ') ?: '—' }}</dd>
             </dl>
         </section>
+        @if($customer->phone)
+        <section class="panel"><h2>Нэвтрэх код</h2>
+            @if(session('temporary_password'))
+                <div class="notice success" role="status"><strong>Түр код:</strong> <code class="temp-password">{{ session('temporary_password') }}</code><br>Үүнийг хэрэглэгчид утсаар хэлж, нэвтэрсний дараа "Миний бүртгэл" хэсгээс кодоо солихыг зөвлөнө үү. Энэ код дахин харагдахгүй.</div>
+            @endif
+            <p class="muted">Хэрэглэгч кодоо мартсан бол 6 оронтой түр код үүсгэнэ. Хуучин код ажиллахаа больж, бүх төхөөрөмжөөс гарна.</p>
+            <form action="{{ route('admin.customers.password', $customer->id) }}" method="POST" class="stack" data-confirm="Шинэ түр код үүсгэх үү? Хуучин код ажиллахаа болино." data-confirm-label="Үүсгэх">
+                @csrf<button class="secondary">Түр код үүсгэх</button>
+            </form>
+        </section>
+        @endif
         <section class="panel"><h2>Төлөв</h2>
             <p><x-admin.status :value="(int) $customer->is_active" /></p>
             <p class="muted">{{ $customer->is_active ? 'Идэвхгүй болговол хэрэглэгч бүх төхөөрөмжөөсөө гарч, дахин нэвтэрч чадахгүй. Захиалгын түүх хадгалагдана.' : 'Энэ хэрэглэгч нэвтэрч чадахгүй. Идэвхжүүлбэл дахин нэвтрэх боломжтой болно.' }}</p>

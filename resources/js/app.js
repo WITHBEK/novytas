@@ -164,17 +164,6 @@ if (navSlider) {
     document.fonts?.ready.then(() => moveTo(resting(), true));
 }
 
-// "Resend code" stays disabled until the server's cooldown has passed.
-document.querySelectorAll("[data-cooldown]").forEach(button => {
-    let left = Number(button.dataset.cooldown) || 0;
-    const label = button.textContent;
-    const tick = () => {
-        button.disabled = left > 0;
-        button.textContent = left > 0 ? `${label} (${left})` : label;
-        if (left-- > 0) setTimeout(tick, 1000);
-    };
-    tick();
-});
 
 // Payment page: watch for the QPay callback to mark the order paid, and ask QPay directly when the
 // customer returns from a bank app. Pauses while the tab is hidden; stops after 20 minutes.
@@ -217,3 +206,62 @@ if (paymentPoll) {
     window.addEventListener("pageshow", event => { if (event.persisted) check(true); });
     schedule(4000);
 }
+
+// 6-digit code fields: split one input into six boxes (typing advances, Backspace goes back,
+// pasting "123456" fills all). The original input stays in the form and receives the value.
+document.querySelectorAll("[data-pin]").forEach(field => {
+    const real = field.querySelector("input");
+    const toggle = field.querySelector("[data-pin-toggle]");
+    const label = field.querySelector("label");
+    const boxes = document.createElement("div");
+    boxes.className = "pin-boxes";
+    boxes.setAttribute("role", "group");
+    boxes.setAttribute("aria-label", label.textContent);
+    const cells = Array.from({ length: 6 }, (_, index) => {
+        const cell = document.createElement("input");
+        Object.assign(cell, { type: "password", inputMode: "numeric", maxLength: 1, autocomplete: "off", id: `${real.id}-${index + 1}` });
+        cell.setAttribute("aria-label", `${index + 1}-р орон`);
+        if (real.getAttribute("aria-invalid")) cell.setAttribute("aria-invalid", "true");
+        boxes.append(cell);
+        return cell;
+    });
+    const sync = () => {
+        real.value = cells.map(cell => cell.value).join("");
+        cells.forEach(cell => cell.classList.toggle("filled", cell.value !== ""));
+    };
+    const fill = (start, digits) => {
+        [...digits].slice(0, 6 - start).forEach((digit, offset) => { cells[start + offset].value = digit; });
+        sync();
+        cells[Math.min(start + digits.length, 5)].focus();
+    };
+    cells.forEach((cell, index) => {
+        cell.addEventListener("input", () => {
+            const digits = cell.value.replace(/\D/g, "");
+            cell.value = "";
+            if (digits) fill(index, digits); else sync();
+        });
+        cell.addEventListener("keydown", event => {
+            if (event.key === "Backspace" && !cell.value && index > 0) { cells[index - 1].value = ""; cells[index - 1].focus(); sync(); event.preventDefault(); }
+            if (event.key === "ArrowLeft" && index > 0) cells[index - 1].focus();
+            if (event.key === "ArrowRight" && index < 5) cells[index + 1].focus();
+        });
+        cell.addEventListener("paste", event => {
+            const digits = (event.clipboardData?.getData("text") || "").replace(/\D/g, "");
+            if (digits) { event.preventDefault(); fill(index, digits); }
+        });
+        cell.addEventListener("focus", () => cell.select());
+    });
+    real.type = "hidden";
+    real.after(boxes);
+    label.htmlFor = cells[0].id;
+    real.form?.addEventListener("submit", event => {
+        const empty = cells.find(cell => !cell.value);
+        if (empty) { event.preventDefault(); event.stopImmediatePropagation(); empty.focus(); }
+    }, true);
+    toggle?.addEventListener("click", () => {
+        const show = toggle.getAttribute("aria-pressed") !== "true";
+        cells.forEach(cell => { cell.type = show ? "text" : "password"; });
+        toggle.setAttribute("aria-pressed", String(show));
+        toggle.setAttribute("aria-label", show ? "Кодыг нуух" : "Кодыг харуулах");
+    });
+});

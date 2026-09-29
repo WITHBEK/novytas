@@ -11,11 +11,11 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 /**
- * A storefront customer. Identity columns (phone, google_id, email) are only ever set
- * through a verified sign-in, never by mass assignment.
+ * A storefront customer who signs in with phone + password, Google, or both. Identity columns
+ * (phone, password, google_id, email) are never mass assignable.
  */
 #[Fillable(['name'])]
-#[Hidden(['remember_token', 'google_id'])]
+#[Hidden(['password', 'remember_token', 'google_id'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -25,6 +25,7 @@ class User extends Authenticatable
     {
         return [
             'phone_verified_at' => 'datetime',
+            'password' => 'hashed',
             'last_login_at' => 'datetime',
             'is_active' => 'boolean',
         ];

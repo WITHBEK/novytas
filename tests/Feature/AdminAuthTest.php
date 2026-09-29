@@ -14,7 +14,7 @@ class AdminAuthTest extends TestCase
         foreach (['/admin', '/admin/products', '/admin/categories', '/admin/brands', '/admin/orders', '/admin/payments'] as $uri) {
             $this->get($uri)->assertRedirect('/admin/login');
         }
-        foreach (['/register', '/profile'] as $uri) {
+        foreach (['/profile'] as $uri) {
             $this->get($uri)->assertNotFound();
         }
         // /login is the customer sign-in page and never exposes the admin form.
