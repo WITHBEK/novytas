@@ -10,5 +10,5 @@
             </picture>
         @endforeach
     </span>
-    <span>NOVYTAS</span>
+    <span>Novytas</span>
 </a>
