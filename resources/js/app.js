@@ -125,3 +125,41 @@ document
         image.addEventListener("error", () => fallback(image));
         if (image.complete && image.naturalWidth === 0) fallback(image);
     });
+
+// Desktop nav: slide one pill under the hovered or focused item, and back to the current page on leave.
+const navSlider = document.querySelector("[data-nav-slider]");
+if (navSlider) {
+    const indicator = navSlider.querySelector(".nav-indicator");
+    const links = [...navSlider.querySelectorAll("a")];
+    const current = navSlider.querySelector("a.active");
+    const moveTo = (link, instant = false) => {
+        links.forEach(item => item.classList.toggle("is-lit", item === link));
+        if (!link || !link.offsetWidth) {
+            indicator.style.opacity = "0";
+            return;
+        }
+        // Appear in place (no slide in from the left edge) when it was hidden or on first paint.
+        const jump = instant || indicator.style.opacity !== "1";
+        if (jump) indicator.style.transition = "none";
+        indicator.style.width = link.offsetWidth + "px";
+        indicator.style.transform = `translateX(${link.offsetLeft}px)`;
+        indicator.style.opacity = "1";
+        if (jump) {
+            void indicator.offsetWidth;
+            indicator.style.transition = "";
+        }
+    };
+    const resting = () => navSlider.querySelector("a.is-lit") || current;
+    moveTo(current, true);
+    navSlider.dataset.navReady = "";
+    links.forEach(link => {
+        link.addEventListener("mouseenter", () => moveTo(link));
+        link.addEventListener("focus", () => moveTo(link));
+    });
+    navSlider.addEventListener("mouseleave", () => moveTo(current));
+    navSlider.addEventListener("focusout", event => {
+        if (!navSlider.contains(event.relatedTarget)) moveTo(current);
+    });
+    window.addEventListener("resize", () => moveTo(resting(), true));
+    document.fonts?.ready.then(() => moveTo(resting(), true));
+}

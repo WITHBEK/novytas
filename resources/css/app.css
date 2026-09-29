@@ -97,6 +97,14 @@
 .desktop-nav a.active{background:var(--s-green);color:var(--t-ffffff);font-weight:600}
 .desktop-nav a.active:after{display:none}
 @media(max-width:1150px){.desktop-nav{gap:2px;padding:4px}.desktop-nav a{padding:8px 11px}}
+/* Sliding pill: JS moves .nav-indicator under the hovered/focused item; without JS the static styles above apply */
+.desktop-nav{position:relative}.desktop-nav a{position:relative;z-index:1}
+.nav-indicator{position:absolute;top:5px;bottom:5px;left:0;width:0;border-radius:999px;background:var(--green);opacity:0;pointer-events:none;box-shadow:0 4px 12px #19664633;transition:transform .38s cubic-bezier(.3,.7,.2,1),width .38s cubic-bezier(.3,.7,.2,1),opacity .2s}
+@media(max-width:1150px){.nav-indicator{top:4px;bottom:4px}}
+.desktop-nav[data-nav-ready] a.active,.desktop-nav[data-nav-ready] a:hover{background:transparent}
+.desktop-nav[data-nav-ready] a.active:not(.is-lit){color:var(--green)}
+.desktop-nav a.is-lit,.desktop-nav a.is-lit:hover{color:#fff}
+.desktop-nav a:active{transform:scale(.96)}
 
 /* Boxed "why" section: intro card beside numbered advantage cards */
 .why-section>div:first-child{padding:36px;border:1px solid var(--s-line);border-radius:10px;background:var(--s-f5f7f1);position:sticky;top:24px}
@@ -107,7 +115,7 @@
 
 /* Theme toggle and dark-mode tweaks that color tokens alone cannot express */
 .theme-toggle{cursor:pointer}.theme-toggle .theme-icon-sun,[data-theme=dark] .theme-toggle .theme-icon-moon{display:none}[data-theme=dark] .theme-toggle .theme-icon-sun{display:block}
-[data-theme=dark] .topbar{background:var(--s-eff5e9);color:var(--t-muted);border-bottom:1px solid var(--s-line)}[data-theme=dark] .wordmark,[data-theme=dark] .desktop-nav a.active,[data-theme=dark] .desktop-nav a:hover{color:var(--t-ink)}[data-theme=dark] .desktop-nav a.active{background:var(--s-line)}[data-theme=dark] .cart-count{background:var(--s-line);color:var(--t-ink)}
+[data-theme=dark] .topbar{background:var(--s-eff5e9);color:var(--t-muted);border-bottom:1px solid var(--s-line)}[data-theme=dark] .wordmark,[data-theme=dark] .desktop-nav a.active,[data-theme=dark] .desktop-nav a:hover{color:var(--t-ink)}[data-theme=dark] .desktop-nav a.active{background:var(--s-line)}[data-theme=dark] .nav-indicator{background:var(--s-line);box-shadow:none}[data-theme=dark] .desktop-nav a.is-lit,[data-theme=dark] .desktop-nav[data-nav-ready] a.active:not(.is-lit){color:var(--t-ink)}[data-theme=dark] .cart-count{background:var(--s-line);color:var(--t-ink)}
 /* Wordmark: Dancing Script SemiBold, Latin only (the word is always "Novytas"; script faces read poorly in capitals) */
 .wordmark>span:last-child{font-family:'Dancing Script',var(--font-sans);font-weight:600;font-size:1.25em;letter-spacing:0;line-height:1.1}
 [data-theme=dark] .brand-emblem{mix-blend-mode:normal}.logo-for-dark,[data-theme=dark] .logo-for-light{display:none}[data-theme=dark] .logo-for-dark{display:inline}

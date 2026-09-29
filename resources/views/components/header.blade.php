@@ -3,7 +3,8 @@
 <header class="site-header">
     <div class="container header-main">
                 <x-brand-logo />
-        <nav class="desktop-nav" aria-label="Үндсэн цэс">
+        <nav class="desktop-nav" aria-label="Үндсэн цэс" data-nav-slider>
+            <span class="nav-indicator" aria-hidden="true"></span>
             @foreach(['home' => 'Нүүр', 'products.index' => 'Бүтээгдэхүүн', 'about' => 'Бидний тухай', 'news' => 'Мэдээ', 'contact' => 'Холбоо барих'] as $route => $label)
                 <a href="{{ route($route) }}" @class(['active' => request()->routeIs($route === 'products.index' ? 'products.*' : $route)]) @if(request()->routeIs($route)) aria-current="page" @endif>{{ $label }}</a>
             @endforeach

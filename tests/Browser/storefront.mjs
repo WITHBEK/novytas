@@ -173,6 +173,18 @@ try {
         assert(await evaluate('!!document.querySelector(".empty-state")'));
     }
 
+    await viewport(1440);
+    await go("/");
+    const pill = () => evaluate('(() => { const i = document.querySelector(".nav-indicator"); return [i.style.opacity, i.style.transform, i.style.width].join("|"); })()');
+    const resting = await pill();
+    assert(resting.startsWith("1|"), "Nav pill must rest under the current page");
+    const target = JSON.parse(await evaluate('JSON.stringify(document.querySelectorAll(".desktop-nav a")[2].getBoundingClientRect())'));
+    await call("Input.dispatchMouseEvent", { type: "mouseMoved", x: target.x + target.width / 2, y: target.y + target.height / 2 });
+    assert.notEqual(await pill(), resting, "Nav pill must slide to the hovered item");
+    assert(await evaluate('document.querySelectorAll(".desktop-nav a")[2].classList.contains("is-lit")'));
+    await call("Input.dispatchMouseEvent", { type: "mouseMoved", x: 5, y: 600 });
+    assert.equal(await pill(), resting, "Nav pill must return to the current page");
+
     await viewport(375);
     await go("/");
     await evaluate('document.querySelector("[data-menu-toggle]").focus()');
@@ -254,7 +266,7 @@ try {
     const report = {
         passed: true, responsivePages: checked.length, widths,
         pages: checked,
-        interactions: ["keyboard mobile menu + Escape restores visible focus", "theme toggle + persistence", "mobile category filter",
+        interactions: ["keyboard mobile menu + Escape restores visible focus", "theme toggle + persistence", "nav pill follows hover","mobile category filter",
             "gallery selection", "guest add/update/remove", "empty checkout redirect",
             "populated checkout", "pending manual payment check", "fake verified payment confirmation"],
         payment: { driver: "fake", status: state.payment_status, stockBefore: 12, stockAfter: state.stock },
