@@ -1,0 +1,2 @@
+@props(['title' => 'Бүтээгдэхүүн олдсонгүй', 'text' => 'Өөр хайх үг эсвэл шүүлтүүр сонгоод дахин үзээрэй.', 'href' => null, 'label' => 'Бүтээгдэхүүн үзэх', 'icon' => 'search'])
+<div {{ $attributes->class('empty-state') }}><div class="empty-icon"><x-icon :name="$icon" /></div><h2>{{ $title }}</h2><p>{{ $text }}</p><a class="button button-primary" href="{{ $href ?? route('products.index') }}">{{ $label }} <x-icon name="arrow" /></a></div>

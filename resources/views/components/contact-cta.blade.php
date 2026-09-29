@@ -1,0 +1,1 @@
+<section class="container contact-cta"><div><span class="eyebrow">БИД ТАНД ТУСАЛЪЯ</span><h2>Танд тохирох бүтээгдэхүүнээ<br>хайж байна уу?</h2><p>Хэрэгцээндээ нийцсэн сонголтыг хамтдаа олъё.</p></div><a class="button button-primary" href="{{ route('contact') }}">Холбоо барих <x-icon name="arrow" /></a></section>

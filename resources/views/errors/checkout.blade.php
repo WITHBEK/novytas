@@ -1,0 +1,1 @@
+<!doctype html><html lang="mn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>{{ $status }} — NOVYTAS</title></head><body><main><h1>{{ $message }}</h1><p>Тусламж хэрэгтэй бол бидэнтэй холбогдоно уу.</p><a href="{{ route('cart.index') }}">Сагс руу буцах</a></main></body></html>

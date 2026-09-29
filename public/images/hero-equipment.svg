@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 560" role="img" aria-labelledby="title">
+  <title id="title">Эмнэлгийн хяналтын монитор болон даралт хэмжигч</title>
+  <style>
+    :root {
+      --navy: #07182f;
+      --primary: #0057ff;
+      --medical: #1ba7ec;
+      --slate: #64748b;
+      --border: #e2e8f0;
+      --surface: #f5f8fb;
+      --white: #fff;
+      --screen-grid: #213851;
+      --waveform: #86efac;
+    }
+    .white { fill: var(--white); }
+    .surface { fill: var(--surface); }
+    .border { fill: var(--border); }
+    .navy { fill: var(--navy); }
+    .slate { fill: var(--slate); }
+    .primary { fill: var(--primary); }
+    .medical { fill: var(--medical); }
+    .casing { fill: var(--white); stroke: var(--border); stroke-width: 2; }
+    .reading { font-family: Arial, sans-serif; }
+  </style>
+  <ellipse cx="347" cy="481" rx="191" ry="12" class="navy" opacity=".05"/>
+  <g transform="translate(42 10) scale(1.55)">
+    <rect x="112" y="59" width="176" height="28" rx="12" class="border"/>
+    <rect x="126" y="65" width="148" height="13" rx="6" class="surface"/>
+    <path d="M192 239v40h-46v13h112v-13h-45v-40" class="border"/>
+    <rect x="72" y="84" width="258" height="159" rx="14" class="border"/>
+    <rect x="64" y="78" width="258" height="159" rx="14" class="casing"/>
+    <rect x="80" y="93" width="193" height="128" rx="6" class="navy"/>
+    <path d="M80 125h193M80 156h193M80 187h193M115 93v128M155 93v128M195 93v128M235 93v128" stroke="var(--screen-grid)" stroke-width="1"/>
+    <path d="M88 132h26l7-8 7 19 8-40 9 49 9-21h26l8-8 8 13 8-25 8 19h49" fill="none" stroke="var(--waveform)" stroke-width="2.5"/>
+    <path d="M88 177c10-16 18 16 28 0s18 16 28 0 18 16 28 0 18 16 28 0 18 16 28 0 18 16 28 0" fill="none" stroke="var(--medical)" stroke-width="2"/>
+    <text x="91" y="211" font-size="16" class="reading" fill="var(--waveform)">72</text>
+    <text x="147" y="211" font-size="16" class="reading medical">98</text>
+    <text x="201" y="211" font-size="13" class="reading white">120/80</text>
+    <circle cx="296" cy="193" r="12" class="surface"/>
+    <circle cx="296" cy="193" r="5" class="primary"/>
+    <rect x="285" y="110" width="20" height="5" rx="2" class="border"/>
+    <rect x="285" y="124" width="20" height="5" rx="2" class="border"/>
+    <circle cx="296" cy="153" r="4" class="medical"/>
+  </g>
+  <g transform="translate(38 307) scale(.55)">
+    <path d="M94 224c-55-48-45-91 11-66" fill="none" stroke="var(--slate)" stroke-width="9"/>
+    <path d="M59 107l50-21 30 82-50 20z" class="navy"/>
+    <path d="M68 107l31-12 7 20-31 12z" class="slate"/>
+    <rect x="113" y="87" width="183" height="162" rx="24" class="border"/>
+    <rect x="105" y="78" width="183" height="162" rx="24" class="casing"/>
+    <rect x="127" y="99" width="139" height="84" rx="7" class="surface"/>
+    <text x="143" y="138" font-size="37" class="reading navy">120</text>
+    <text x="209" y="167" font-size="28" class="reading navy">80</text>
+    <text x="142" y="165" font-size="10" class="reading slate">SYS / DIA</text>
+    <circle cx="199" cy="211" r="16" class="primary"/>
+    <path d="M199 201v9m-6-5a9 9 0 1 0 12 0" fill="none" stroke="var(--white)" stroke-width="2"/>
+  </g>
+</svg>

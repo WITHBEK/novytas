@@ -1,0 +1,4 @@
+<div class="table-wrap"><table><thead><tr><th>Захиалга</th><th>Provider</th><th>Invoice ID</th><th>Payment ID</th><th>Дүн</th><th>Төлөв</th><th>Төлсөн</th><th>Үүсгэсэн</th></tr></thead><tbody>
+@forelse($payments as $payment)<tr><td><a href="{{ route('admin.orders.show', $payment->order_id) }}">{{ isset($order) ? $order->order_number : $payment->order->order_number }}</a></td><td>{{ $payment->provider }}</td><td>{{ $payment->invoice_id ?: '—' }}</td><td>{{ $payment->payment_id ?: '—' }}</td><td class="nowrap">{{ number_format($payment->amount) }} ₮</td><td><x-admin.status :value="$payment->status" /></td><td>{{ $payment->paid_at?->format('Y-m-d H:i') ?: '—' }}</td><td>{{ $payment->created_at->format('Y-m-d H:i') }}</td></tr>
+@empty<tr><td colspan="8" class="empty">Төлбөр олдсонгүй.</td></tr>@endforelse
+</tbody></table></div>

@@ -1,0 +1,32 @@
+:root {
+    --font-sans: "Segoe UI", Arial, sans-serif;
+    --color-primary: #2563EB;
+    --color-primary-hover: #1D4ED8;
+    --color-primary-soft: #EFF5FF;
+    --color-medical-blue: #3B82F6;
+    --color-navy: #111827;
+    --color-text: #111827;
+    --color-muted: #6B7280;
+    --color-background: #FFFFFF;
+    --color-surface: #F5F7FB;
+    --color-border: #E5E7EB;
+    --color-success: #10B981;
+    --color-success-soft: #F0FDF4;
+    --color-success-text: #166534;
+    --color-warning: #F59E0B;
+    --color-warning-soft: #FFFBEB;
+    --color-warning-text: #92400E;
+    --color-danger: #EF4444;
+    --color-danger-soft: #FEF2F2;
+    --color-danger-text: #991B1B;
+    --color-footer-muted: #A8B8CE;
+    --color-disabled: #E2E8F0;
+    --color-overlay: rgba(7, 24, 47, .48);
+    --color-focus: rgba(0, 87, 255, .16);
+    --color-footer-border: rgba(255, 255, 255, .14);
+    --shadow-card: 0 4px 20px rgba(7, 24, 47, .04);
+    --shadow-hover: 0 8px 28px rgba(7, 24, 47, .08);
+    --radius-sm: 8px;
+    --radius-md: 16px;
+    --radius-lg: 14px;
+}

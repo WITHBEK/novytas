@@ -1,0 +1,171 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Order;
+use App\Models\Payment;
+use App\Models\Product;
+use App\Services\Payments\FakeQPayGateway;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Tests\TestCase;
+
+class GuestPaymentTest extends TestCase
+{
+    private function pending(): array
+    {
+        $product = Product::factory()->create(['price' => 10000, 'stock_quantity' => 5]);
+        $this->post('/cart', ['product_id' => $product->id, 'quantity' => 2])->assertRedirect();
+        $this->get('/checkout')->assertOk();
+        $data = ['customer_name' => 'Guest test', 'phone' => '99112233', 'delivery_address' => 'Test address', 'checkout_token' => session('checkout.token')];
+        $this->post('/checkout', $data)->assertRedirect();
+
+        return [$product, Order::sole(), $data];
+    }
+
+    public function test_verified_success_confirms_order_decrements_once_and_clears_cart(): void
+    {
+        [$product, $order, $data] = $this->pending();
+        $url = '/payment/'.$order->order_number;
+        $this->get($url)->assertOk()->assertSee('FAKE-NV-')->assertDontSee('fake_receipt');
+        $this->post($url.'/check')->assertRedirect($url);
+        $this->assertSame('pending', $order->fresh()->payment_status);
+        $this->post($url.'/fake-success')->assertRedirect('/orders/'.$order->order_number.'/success')->assertSessionMissing('cart.items');
+        $paidAt = $order->fresh()->paid_at->toISOString();
+        $this->assertSame('confirmed', $order->fresh()->order_status->value);
+        $this->assertSame('paid', $order->fresh()->payment_status);
+        $this->assertSame('paid', Payment::sole()->status);
+        $this->assertNotNull(Payment::sole()->verified_at);
+        $this->assertSame(3, $product->fresh()->stock_quantity);
+        $this->travel(1)->hours();
+        $this->post($url.'/fake-success')->assertRedirect();
+        $this->post($url.'/check')->assertRedirect();
+        $this->post('/checkout', $data)->assertRedirect('/orders/'.$order->order_number.'/success');
+        $this->assertSame($paidAt, $order->fresh()->paid_at->toISOString());
+        $this->assertSame(3, $product->fresh()->stock_quantity);
+        $this->assertDatabaseCount('orders', 1);
+        $this->assertDatabaseCount('payments', 1);
+        $this->get('/orders/'.$order->order_number.'/success')->assertOk()->assertSee('Guest test')->assertSee('+97699112233')->assertSee($product->name);
+    }
+
+    public function test_frontend_cannot_supply_paid_flags_or_payment_amount(): void
+    {
+        [$product, $order] = $this->pending();
+        foreach (['paid' => true, 'payment_status' => 'paid', 'amount' => 1] as $key => $value) {
+            $this->postJson('/payment/'.$order->order_number.'/check', [$key => $value])->assertUnprocessable()->assertJsonValidationErrors($key);
+        }
+        $this->assertSame('pending', $order->fresh()->payment_status);
+        $this->assertSame(5, $product->fresh()->stock_quantity);
+    }
+
+    public function test_mismatched_verified_amount_is_rejected_without_stock_changes(): void
+    {
+        [$product, $order] = $this->pending();
+        app(FakeQPayGateway::class)->simulateSuccess($order);
+        $payment = Payment::sole();
+        $metadata = $payment->metadata;
+        $metadata['fake_receipt']['amount'] = 1;
+        $payment->forceFill(['metadata' => $metadata])->save();
+        $this->postJson('/payment/'.$order->order_number.'/check')->assertUnprocessable()->assertJsonValidationErrors('payment');
+        $this->assertSame('failed', Payment::sole()->status);
+        $this->assertSame('failed', $order->fresh()->payment_status);
+        $this->assertNull($order->fresh()->paid_at);
+        $this->assertSame(5, $product->fresh()->stock_quantity);
+    }
+
+    public function test_insufficient_stock_is_explicit_failure_and_history_is_retained(): void
+    {
+        [$product, $order] = $this->pending();
+        $product->update(['stock_quantity' => 1]);
+        $this->postJson('/payment/'.$order->order_number.'/fake-success')->assertUnprocessable()->assertJsonValidationErrors('payment');
+        $this->assertSame(1, $product->fresh()->stock_quantity);
+        $this->assertSame('failed', $order->fresh()->payment_status);
+        $this->assertSame('pending', $order->fresh()->order_status->value);
+        $this->assertSame('stock_unavailable', Payment::sole()->metadata['failure_reason']);
+        $this->assertNotNull(session('cart.items'));
+        $this->assertDatabaseCount('order_items', 1);
+    }
+
+    public function test_failed_gateway_result_cannot_mark_paid_and_retry_preserves_history(): void
+    {
+        [$product, $order] = $this->pending();
+        $payment = Payment::sole();
+        $payment->forceFill(['metadata' => ['fake_receipt' => ['status' => 'failed']]])->save();
+        $this->postJson('/payment/'.$order->order_number.'/check')->assertUnprocessable();
+        $this->assertSame('failed', $order->fresh()->payment_status);
+        $this->assertSame(5, $product->fresh()->stock_quantity);
+        $this->post('/payment/'.$order->order_number.'/retry')->assertRedirect();
+        $this->assertDatabaseCount('payments', 2);
+        $this->assertSame('failed', $payment->fresh()->status);
+        $this->assertSame('pending', $order->fresh()->payment_status);
+    }
+
+    public function test_guest_order_access_requires_owning_session(): void
+    {
+        [, $order] = $this->pending();
+        $this->get('/orders/'.$order->order_number.'/success')->assertRedirect('/payment/'.$order->order_number);
+        $this->flushSession();
+        $this->get('/payment/'.$order->order_number)->assertNotFound()->assertDontSee('Guest test');
+        $this->get('/orders/'.$order->order_number.'/success')->assertNotFound();
+        $this->post('/payment/'.$order->order_number.'/fake-success')->assertNotFound();
+        $this->get('/payment/'.$order->id)->assertNotFound();
+    }
+
+    public function test_production_disables_fake_success_even_when_fake_driver_is_configured(): void
+    {
+        [$product, $order] = $this->pending();
+        $this->app->instance('env', 'production');
+        $this->withoutMiddleware(PreventRequestForgery::class);
+        $this->post('/payment/'.$order->order_number.'/fake-success')->assertNotFound();
+        $this->get('/payment/'.$order->order_number)->assertOk()->assertDontSee('fake-success');
+        $this->assertSame('pending', $order->fresh()->payment_status);
+        $this->assertSame(5, $product->fresh()->stock_quantity);
+    }
+
+    public function test_payment_posts_require_csrf(): void
+    {
+        [, $order] = $this->pending();
+        $this->app->instance('env', 'local');
+        $this->post('/payment/'.$order->order_number.'/fake-success')->assertStatus(419);
+        $this->post('/payment/'.$order->order_number.'/check')->assertStatus(419);
+    }
+
+    public function test_payment_does_not_clear_newer_cart_edits(): void
+    {
+        [$product, $order] = $this->pending();
+        $this->patch('/cart/'.$product->id, ['quantity' => 1])->assertRedirect();
+        $this->post('/payment/'.$order->order_number.'/fake-success')->assertRedirect();
+        $this->assertSame(1, session('cart.items.'.$product->id));
+    }
+
+    public function test_one_unavailable_line_prevents_all_stock_decrements(): void
+    {
+        [$product, $order] = $this->pending();
+        $other = Product::factory()->create(['stock_quantity' => 0]);
+        $order->items()->create(['product_id' => $other->id, 'product_name' => $other->name,
+            'unit_price' => 0, 'quantity' => 1, 'subtotal' => 0]);
+        $this->postJson('/payment/'.$order->order_number.'/fake-success')->assertUnprocessable();
+        $this->assertSame(5, $product->fresh()->stock_quantity);
+        $this->assertSame(0, $other->fresh()->stock_quantity);
+        $this->assertNull(Payment::sole()->paid_at);
+    }
+
+    public function test_cancelled_order_cannot_be_paid(): void
+    {
+        [$product, $order] = $this->pending();
+        $order->update(['order_status' => 'cancelled']);
+        $this->postJson('/payment/'.$order->order_number.'/fake-success')->assertUnprocessable();
+        $this->assertSame('cancelled', $order->fresh()->payment_status);
+        $this->assertSame(5, $product->fresh()->stock_quantity);
+        $this->assertNull($order->fresh()->paid_at);
+    }
+
+    public function test_payment_check_is_rate_limited(): void
+    {
+        [, $order] = $this->pending();
+        for ($i = 0; $i < 30; $i++) {
+            $response = $this->postJson('/payment/'.$order->order_number.'/check');
+            $response->assertRedirect();
+        }
+        $this->postJson('/payment/'.$order->order_number.'/check')->assertStatus(429);
+    }
+}
