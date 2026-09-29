@@ -82,12 +82,12 @@
 .map-card{border:1px solid var(--s-line);border-radius:8px;overflow:hidden;background:var(--s-ffffff)}
 .map-card-heading{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 22px}
 .map-card-heading h2{font-size:20px;margin-top:4px}.map-card-heading p{margin-top:2px;font-size:14px;color:var(--t-muted)}
-.map-frame{display:block;width:100%;height:300px;border:0;border-top:1px solid var(--s-line)}
-.map-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;height:180px;border-top:1px solid var(--s-line);background:var(--s-f5f7f1);color:var(--t-green);font-weight:600}.map-placeholder .icon{width:30px;height:30px}
+.map-frame{display:block;width:100%;height:220px;border:0;border-top:1px solid var(--s-line)}
+.map-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;height:140px;border-top:1px solid var(--s-line);background:var(--s-f5f7f1);color:var(--t-green);font-weight:600}.map-placeholder .icon{width:30px;height:30px}
 .footer-contacts a,.footer-contacts p{display:flex;align-items:flex-start;gap:8px}.footer-contacts .icon{flex:0 0 15px;width:15px;height:15px;margin-top:3px}
 .footer-contacts a.footer-contact{align-items:center}
 @media(max-width:900px){.fact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.fact-grid>div:nth-child(3){border-left:0}.fact-grid>div:nth-child(n+3){border-top:1px solid var(--s-line)}.value-grid{grid-template-columns:1fr}.compliance-layout{grid-template-columns:1fr;gap:32px}}
-@media(max-width:640px){.fact-grid>div{padding:20px 18px}.fact-grid strong{font-size:26px}.direction-grid{grid-template-columns:1fr}.value-grid article,.direction-grid article{padding:22px}.compliance-layout h2{font-size:26px}.legal-list li{padding:16px}.company-facts{grid-template-columns:1fr}.company-facts dt{padding-bottom:4px}.company-facts dd{border-top:0;padding-top:4px}.company-facts dt:first-of-type{border-top:0}.map-card-heading{padding:14px 16px}.map-frame{height:240px}}
+@media(max-width:640px){.fact-grid>div{padding:20px 18px}.fact-grid strong{font-size:26px}.direction-grid{grid-template-columns:1fr}.value-grid article,.direction-grid article{padding:22px}.compliance-layout h2{font-size:26px}.legal-list li{padding:16px}.company-facts{grid-template-columns:1fr}.company-facts dt{padding-bottom:4px}.company-facts dd{border-top:0;padding-top:4px}.company-facts dt:first-of-type{border-top:0}.map-card-heading{padding:14px 16px}.map-frame{height:200px}}
 
 /* Theme toggle and dark-mode tweaks that color tokens alone cannot express */
 .theme-toggle{cursor:pointer}.theme-toggle .theme-icon-sun,[data-theme=dark] .theme-toggle .theme-icon-moon{display:none}[data-theme=dark] .theme-toggle .theme-icon-sun{display:block}
