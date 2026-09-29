@@ -31,13 +31,17 @@
             @endif
         </div>
     </div>
-    <aside class="cooperation-card" id="cooperation">
-        <span class="eyebrow">ХАМТЫН АЖИЛЛАГАА</span>
-        <h2>Урт хугацааны,<br>харилцан ашигтай түншлэл.</h2>
-        <p>Бид эмнэлэг, клиник, эмийн сангийн сүлжээ, түгээлтийн байгууллагуудтай урт хугацаанд хамтран ажиллахыг эрхэмлэдэг.</p>
-        <p>Гадаадын үйлдвэрлэгч, нийлүүлэгчдийн хувьд Монголын зах зээлд албан ёсны төлөөлөгч, дистрибьютерээр ажиллах бүрэн боломжтой.</p>
+    {{-- The map sits beside the address it shows. --}}
+    <x-location-map class="map-card-stacked" />
+</section>
+<div class="container section-tight">
+    <aside class="cooperation-card cooperation-wide" id="cooperation">
+        <div>
+            <span class="eyebrow">ХАМТЫН АЖИЛЛАГАА</span>
+            <h2>Урт хугацааны, харилцан ашигтай түншлэл.</h2>
+            <p>Бид эмнэлэг, клиник, эмийн сангийн сүлжээ, түгээлтийн байгууллагуудтай урт хугацаанд хамтран ажиллахыг эрхэмлэдэг. Гадаадын үйлдвэрлэгч, нийлүүлэгчдийн хувьд Монголын зах зээлд албан ёсны төлөөлөгч, дистрибьютерээр ажиллах бүрэн боломжтой.</p>
+        </div>
         @if(config('storefront.email'))<x-email-link class="button button-primary" subject="Хамтын ажиллагааны санал">Санал илгээх <x-icon name="arrow" /></x-email-link>@endif
     </aside>
-</section>
-<div class="container section-tight"><x-location-map /></div>
+</div>
 @endsection

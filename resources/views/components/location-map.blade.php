@@ -4,7 +4,7 @@
     $directions = 'https://www.google.com/maps/search/?'.http_build_query(['api' => 1, 'query' => $query]);
 @endphp
 @if($query)
-<section class="map-card" aria-labelledby="map-title">
+<section {{ $attributes->class("map-card") }} aria-labelledby="map-title">
     <div class="map-card-heading">
         <div><span class="eyebrow">БАЙРШИЛ</span><h2 id="map-title">Манай оффис</h2><p>{{ config('storefront.address') }}</p></div>
         <a class="button button-outline" href="{{ $directions }}" target="_blank" rel="noopener">Google Maps-д нээх <x-icon name="arrow" /></a>
