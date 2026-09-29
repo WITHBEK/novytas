@@ -12,7 +12,7 @@
                 <div><span class="contact-icon"><x-icon name="phone" /></span><div><h3>Утас</h3>@foreach($phones as $phone)<a href="tel:{{ preg_replace('/[^+0-9]/', '', $phone) }}">{{ $phone }}</a>@if(!$loop->last)<br>@endif @endforeach</div></div>
             @endif
             @if(config('storefront.email'))
-                <div><span class="contact-icon"><x-icon name="mail" /></span><div><h3>Имэйл</h3><a href="mailto:{{ config('storefront.email') }}">{{ config('storefront.email') }}</a></div></div>
+                <div><span class="contact-icon"><x-icon name="mail" /></span><div><h3>Имэйл</h3><x-email-link /></div></div>
             @endif
             @if(config('storefront.address'))
                 <div><span class="contact-icon"><x-icon name="pin" /></span><div><h3>Хаяг</h3><p>{{ config('storefront.address') }}</p></div></div>
@@ -36,7 +36,7 @@
         <h2>Урт хугацааны,<br>харилцан ашигтай түншлэл.</h2>
         <p>Бид эмнэлэг, клиник, эмийн сангийн сүлжээ, түгээлтийн байгууллагуудтай урт хугацаанд хамтран ажиллахыг эрхэмлэдэг.</p>
         <p>Гадаадын үйлдвэрлэгч, нийлүүлэгчдийн хувьд Монголын зах зээлд албан ёсны төлөөлөгч, дистрибьютерээр ажиллах бүрэн боломжтой.</p>
-        @if(config('storefront.email'))<a class="button button-primary" href="mailto:{{ config('storefront.email') }}?subject={{ rawurlencode('Хамтын ажиллагааны санал') }}">Санал илгээх <x-icon name="arrow" /></a>@endif
+        @if(config('storefront.email'))<x-email-link class="button button-primary" subject="Хамтын ажиллагааны санал">Санал илгээх <x-icon name="arrow" /></x-email-link>@endif
     </aside>
 </section>
 <div class="container section-tight"><x-location-map /></div>

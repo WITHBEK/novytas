@@ -5,7 +5,7 @@
         <div><h2>Танд тусалъя</h2><a href="{{ route('contact') }}">Холбоо барих</a><a href="{{ route('cart.index') }}">Миний сагс</a><a href="{{ route('contact') }}#cooperation">Байгууллагын захиалга</a></div>
         <div class="footer-contacts"><h2>Холбоо барих</h2>
             @foreach(config('storefront.phones') as $phone)<a href="tel:{{ preg_replace('/[^+0-9]/', '', $phone) }}"><x-icon name="phone" />{{ $phone }}</a>@endforeach
-            @if(config('storefront.email'))<a href="mailto:{{ config('storefront.email') }}"><x-icon name="mail" />{{ config('storefront.email') }}</a>@endif
+            @if(config('storefront.email'))<x-email-link><x-icon name="mail" />{{ config('storefront.email') }}</x-email-link>@endif
             @if(config('storefront.address'))<p><x-icon name="pin" />{{ config('storefront.address') }}</p>@endif
             <a class="footer-contact" href="{{ route('contact') }}">Байршил харах <x-icon name="arrow" /></a>
         </div>
