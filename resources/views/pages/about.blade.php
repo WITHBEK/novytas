@@ -106,7 +106,6 @@
         <dt>Байгуулагдсан он</dt><dd>{{ $company['founded'] }} он</dd>
         <dt>Үйл ажиллагааны чиглэл</dt><dd>Эмнэлгийн тоног төхөөрөмж, эм, эмнэлгийн хэрэгслийн импорт, худалдаа</dd>
         <dt>Тусгай зөвшөөрөл</dt><dd>Эм ханган нийлүүлэх байгууллагын тусгай зөвшөөрөл; Эмнэлгийн хэрэгсэл, тоног төхөөрөмж ханган нийлүүлэх тусгай зөвшөөрөл</dd>
-        @if($company['registration'])<dt>Регистрийн дугаар</dt><dd>{{ $company['registration'] }}</dd>@endif
         @if(config('storefront.address'))<dt>Хаяг</dt><dd>{{ config('storefront.address') }}</dd>@endif
     </dl>
 </section>

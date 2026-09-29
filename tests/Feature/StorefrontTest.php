@@ -187,7 +187,7 @@ class StorefrontTest extends TestCase
 
     public function test_company_profile_is_shown_on_about_contact_and_footer(): void
     {
-        $this->get('/about')->assertOk()->assertSee('Новитас ХХК')->assertSee('6449808')
+        $this->get('/about')->assertOk()->assertSee('Новитас ХХК')->assertDontSee('6449808')->assertDontSee('Регистрийн дугаар')
             ->assertSee('Хүүхдийн эрхийн тухай конвенц')->assertSee('"@type":"Organization"', false);
         $this->get('/contact')->assertOk()->assertSee('+976 99034752')->assertSee('tel:+97672225222', false)
             ->assertSee('Novytas8383@gmail.com')->assertSee('Ц. Номин-Эрдэнэ')

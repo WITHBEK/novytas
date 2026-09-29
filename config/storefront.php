@@ -10,7 +10,6 @@ return [
         'name' => 'Новитас ХХК',
         'name_en' => 'Novytas LLC',
         'founded' => 2019,
-        'registration' => env('STORE_REGISTRATION_NO', '6449808'),
         'tagline' => 'Таны эрүүл мэндийн найдвартай түнш',
         'contact_person' => env('STORE_CONTACT_PERSON', 'Ц. Номин-Эрдэнэ'),
         'contact_role' => env('STORE_CONTACT_ROLE', 'Гүйцэтгэх захирал'),
