@@ -11,6 +11,7 @@ const temporary = await mkdtemp(join(tmpdir(), "novytas-admin-ui-"));
 const database = join(temporary, "browser.sqlite");
 await writeFile(database, "");
 const password = randomBytes(24).toString("hex");
+// The admin form has no slug field; the product name is chosen so its generated slug equals this.
 const uploadSlug = "browser-upload-" + randomBytes(10).toString("hex");
 const uploadFile = join(temporary, "browser-upload.png");
 const uploadBytes = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=", "base64");
@@ -235,7 +236,7 @@ try {
     assert.equal(await evaluate('document.querySelector("[data-upload-error]").textContent.trim()'), "");
     const preview = await call("Page.captureScreenshot", { format:"png", captureBeyondViewport:true });
     await writeFile(join(output,"product-create-image-preview-375.png"),Buffer.from(preview.data,"base64"));
-    await evaluate('document.querySelector("[name=name_mn]").value="Browser upload product";document.querySelector("[name=slug]").value='+JSON.stringify(uploadSlug)+';document.querySelector("[name=category_id]").value='+JSON.stringify(String(ids.category))+';document.querySelector("[name=price]").value="12500";document.querySelector("[name=stock_quantity]").value="2";document.querySelector("#admin-main>form").requestSubmit()');
+    await evaluate('document.querySelector("[name=name_mn]").value='+JSON.stringify(uploadSlug.replaceAll("-", " "))+';document.querySelector("[name=category_id]").value='+JSON.stringify(String(ids.category))+';document.querySelector("[name=price]").value="12500";document.querySelector("[name=stock_quantity]").value="2";document.querySelector("#admin-main>form").requestSubmit()');
     await until('location.pathname.endsWith("/edit") && !!document.querySelector(".notice.success") && !!document.querySelector(".image-card img") && document.readyState === "complete"');
     const createdProductPath = await evaluate("location.pathname");
     const uploads = await ownedUploads();
@@ -250,7 +251,7 @@ try {
     const uploadedProduct = await call("Page.captureScreenshot", { format:"png", captureBeyondViewport:true });
     await writeFile(join(output,"product-with-upload-375.png"),Buffer.from(uploadedProduct.data,"base64"));
     await go("/admin/categories/create");
-    await evaluate('document.querySelector("[name=name_mn]").value="Browser category";document.querySelector("[name=slug]").value="browser-category";document.querySelector("#admin-main>form").requestSubmit()');
+    await evaluate('document.querySelector("[name=name_mn]").value="Browser category";document.querySelector("#admin-main>form").requestSubmit()');
     await until('location.pathname==="/admin/categories" && !!document.querySelector(".notice.success")');
     await evaluate('[...document.querySelectorAll("tbody tr")].find(r=>r.textContent.includes("Browser category")).querySelector("form[data-confirm]").requestSubmit()');
     assert.equal(await evaluate('document.querySelector("#delete-dialog").open'),true);

@@ -179,6 +179,22 @@ class AdminCatalogTest extends TestCase
         $this->assertDatabaseHas('categories', ['id' => $child->id, 'name_mn' => 'Шинэ нэр']);
     }
 
+    public function test_slugs_are_generated_from_names_and_kept_on_rename(): void
+    {
+        $this->post('/admin/brands', ['name' => 'Omron Healthcare', 'sort_order' => 0, 'is_active' => 1])->assertSessionHasNoErrors();
+        $this->post('/admin/brands', ['name' => 'Omron Healthcare', 'sort_order' => 1, 'is_active' => 1])->assertSessionHasNoErrors();
+        $this->assertSame(['omron-healthcare', 'omron-healthcare-2'], Brand::orderBy('id')->pluck('slug')->all());
+        $this->post('/admin/categories', ['name_mn' => 'Эмнэлгийн хэрэгсэл', 'sort_order' => 0, 'is_active' => 1])->assertSessionHasNoErrors();
+        $category = Category::where('name_mn', 'Эмнэлгийн хэрэгсэл')->firstOrFail();
+        $this->assertMatchesRegularExpression('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $category->slug);
+        $slug = $category->slug;
+        $this->put('/admin/categories/'.$category->id, ['name_mn' => 'Шинэ нэр', 'sort_order' => 0, 'is_active' => 1])->assertSessionHasNoErrors();
+        $this->assertSame($slug, $category->fresh()->slug);
+        foreach (['/admin/products/create', '/admin/categories/create', '/admin/brands/create', '/admin/categories', '/admin/brands', '/admin/products'] as $url) {
+            $this->get($url)->assertOk()->assertDontSee('slug')->assertDontSee('Slug')->assertDontSee('SKU');
+        }
+    }
+
     public function test_brand_crud_logo_replacement_and_safe_delete(): void
     {
         Storage::fake('public');

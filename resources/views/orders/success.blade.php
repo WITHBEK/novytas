@@ -16,7 +16,7 @@
             </dl>
             <h2>Захиалсан бүтээгдэхүүн</h2>
             <div class="confirmation-items">
-            @foreach($order->items as $item)<article><h3>{{ $item->product_name }}</h3><p>{{ $item->sku }} · {{ $item->quantity }} ширхэг × {{ number_format($item->unit_price) }} ₮</p><x-price :amount="$item->subtotal" /></article>@endforeach
+            @foreach($order->items as $item)<article><h3>{{ $item->product_name }}</h3><p>{{ $item->quantity }} ширхэг × {{ number_format($item->unit_price) }} ₮</p><x-price :amount="$item->subtotal" /></article>@endforeach
             </div>
         </section>
         <aside class="order-summary"><span class="eyebrow">ТӨЛБӨРИЙН ДҮН</span><h2>Захиалгын дүн</h2>

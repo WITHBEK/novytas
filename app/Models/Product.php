@@ -2,17 +2,17 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasAutoSlug;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Support\Str;
 
 class Product extends Model
 {
-    use HasFactory;
+    use HasAutoSlug, HasFactory;
 
     protected $guarded = ['id'];
 
@@ -21,20 +21,9 @@ class Product extends Model
         return ['is_active' => 'boolean', 'is_featured' => 'boolean', 'price' => 'integer', 'compare_price' => 'integer', 'stock_quantity' => 'integer', 'sort_order' => 'integer'];
     }
 
-    protected static function booted(): void
+    protected function slugSources(): array
     {
-        static::creating(function (Product $product) {
-            if (! filled($product->slug)) {
-                $base = Str::slug($product->name_mn ?: $product->name_en ?: 'product');
-                $base = substr($base ?: 'product', 0, 220);
-                $slug = $base;
-                $suffix = 2;
-                while (static::where('slug', $slug)->exists()) {
-                    $slug = $base.'-'.$suffix++;
-                }
-                $product->slug = $slug;
-            }
-        });
+        return ['name_mn', 'name_en'];
     }
 
     public function getRouteKeyName(): string

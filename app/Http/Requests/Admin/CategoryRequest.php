@@ -17,7 +17,7 @@ class CategoryRequest extends FormRequest
     {
         return [
             'name_mn' => ['required', 'string', 'max:255'], 'name_en' => ['nullable', 'string', 'max:255'],
-            'slug' => ['required', 'string', 'max:150', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', Rule::unique('categories')->ignore($this->route('category'))],
+            'slug' => ['sometimes', 'nullable', 'string', 'max:150', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', Rule::unique('categories')->ignore($this->route('category'))],
             'parent_id' => ['nullable', 'integer', 'exists:categories,id'],
             'description_mn' => ['nullable', 'string', 'max:255'], 'description_en' => ['nullable', 'string', 'max:10000'],
             'image' => ['nullable', ...CatalogUploadService::rules()], 'remove_image' => ['sometimes', 'boolean'],

@@ -31,7 +31,7 @@
         <x-admin.card title="Сүүлийн захиалгууд"><x-slot:action><a href="{{ route('admin.orders.index') }}">Бүгдийг харах →</a></x-slot:action>
 @include('admin.orders.table', ['orders' => $recentOrders])</x-admin.card>
         <x-admin.card title="Нөөц багатай бүтээгдэхүүн"><x-slot:action><span class="muted">Идэвхтэй · 5 ба түүнээс бага</span></x-slot:action>
-            @forelse($lowStock as $product)<a class="stock-row" href="{{ route('admin.products.edit', $product->id) }}"><span>{{ $product->name }}<small class="muted">{{ $product->sku ?: 'SKU байхгүй' }}</small></span><span class="badge {{ $product->stock_quantity === 0 ? 'bad' : 'pending' }}">{{ $product->stock_quantity }} ширхэг</span></a>
+            @forelse($lowStock as $product)<a class="stock-row" href="{{ route('admin.products.edit', $product->id) }}"><span>{{ $product->name }}@if($product->model)<small class="muted">{{ $product->model }}</small>@endif</span><span class="badge {{ $product->stock_quantity === 0 ? 'bad' : 'pending' }}">{{ $product->stock_quantity }} ширхэг</span></a>
 @empty<p class="empty">Нөөц багатай бүтээгдэхүүн байхгүй.</p>
 @endforelse
         </x-admin.card>

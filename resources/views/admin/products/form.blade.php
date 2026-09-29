@@ -10,8 +10,8 @@
 <x-admin.field name="name_en" label="Англи нэр" :value="$product->name_en" maxlength="255" />
 
 
-@foreach(['sku'=>'SKU', 'model'=>'Загвар', 'manufacturer_country'=>'Үйлдвэрлэсэн улс', 'slug'=>'URL slug'] as $field=>$label)
-<x-admin.field :name="$field" :label="$label" :value="$product->$field" maxlength="255" :placeholder="$field==='slug' ? 'Хоосон бол нэрээс автоматаар үүснэ' : ''" />
+@foreach(['model'=>'Загвар', 'manufacturer_country'=>'Үйлдвэрлэсэн улс'] as $field=>$label)
+<x-admin.field :name="$field" :label="$label" :value="$product->$field" maxlength="255" />
 @endforeach
 </div></section>
 <section class="panel"><h2>Тайлбар</h2><div class="form-grid">

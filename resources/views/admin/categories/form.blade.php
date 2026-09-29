@@ -7,7 +7,6 @@
 <div class="form-grid">
 <x-admin.field name="name_mn" label="Монгол нэр" :value="$category->name_mn" required maxlength="255" />
 <x-admin.field name="name_en" label="Англи нэр" :value="$category->name_en" maxlength="255" />
-<x-admin.field name="slug" label="Slug" :value="$category->slug" required maxlength="150" placeholder="medical-equipment" />
 <x-admin.field name="parent_id" label="Дээд ангилал" type="select"><option value="">Үндсэн ангилал</option>@foreach($parents as $parent)<option value="{{ $parent->id }}" @selected(old('parent_id', $category->parent_id)==$parent->id)>{{ $parent->name }}</option>@endforeach</x-admin.field>
 <x-admin.field name="description_mn" label="Тайлбар MN" :value="$category->description_mn" type="textarea" maxlength="255" />
 <x-admin.field name="description_en" label="Тайлбар EN" :value="$category->description_en" type="textarea" maxlength="10000" />

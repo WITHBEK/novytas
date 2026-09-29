@@ -5,8 +5,8 @@
 <form method="POST" enctype="multipart/form-data" action="{{ $brand->exists ? route('admin.brands.update', $brand->id) : route('admin.brands.store') }}" class="panel stack">
 @csrf @if($brand->exists) @method('PUT') @endif
 <div class="form-grid">
-@foreach(['name'=>'Нэр', 'slug'=>'Slug', 'country'=>'Улс', 'website'=>'Вэбсайт'] as $field=>$label)
-<x-admin.field :name="$field" :label="$label" :value="$brand->$field" :required="in_array($field, ['name','slug'])" :type="$field==='website'?'url':'text'" />
+@foreach(['name'=>'Нэр', 'country'=>'Улс', 'website'=>'Вэбсайт'] as $field=>$label)
+<x-admin.field :name="$field" :label="$label" :value="$brand->$field" :required="$field === 'name'" :type="$field==='website'?'url':'text'" />
 @endforeach
 <x-admin.field name="description_mn" label="Тайлбар MN" :value="$brand->description_mn" type="textarea" maxlength="10000" />
 <x-admin.field name="description_en" label="Тайлбар EN" :value="$brand->description_en" type="textarea" maxlength="10000" />

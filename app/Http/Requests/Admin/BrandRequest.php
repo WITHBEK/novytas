@@ -17,7 +17,7 @@ class BrandRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'slug' => ['required', 'string', 'max:150', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', Rule::unique('brands')->ignore($this->route('brand'))],
+            'slug' => ['sometimes', 'nullable', 'string', 'max:150', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', Rule::unique('brands')->ignore($this->route('brand'))],
             'country' => ['nullable', 'string', 'max:255'], 'website' => ['nullable', 'url:http,https', 'max:2048'],
             'description_mn' => ['nullable', 'string', 'max:10000'], 'description_en' => ['nullable', 'string', 'max:10000'],
             'image' => ['nullable', ...CatalogUploadService::rules()], 'remove_image' => ['sometimes', 'boolean'],
