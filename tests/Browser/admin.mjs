@@ -205,9 +205,10 @@ try {
             assert.equal(await evaluate('document.body.textContent.includes("@include(")'),false, 'Uncompiled Blade include: '+path);
             assert.equal(await evaluate('document.body.textContent.includes("MUST-NOT-RENDER")'),false);
             checked.push({width,path});
-            if (path === "/admin" || (path === "/admin/products/"+ids.product+"/edit" && [375,1440].includes(width))) {
+            const shotName = {"/admin": "dashboard", "/admin/products": "products", ["/admin/products/"+ids.product+"/edit"]: "product-edit"}[path];
+            if (shotName && (path === "/admin" || [375,1440].includes(width))) {
                 const shot = await call("Page.captureScreenshot",{format:"png",captureBeyondViewport:true});
-                await writeFile(join(output,(path==="/admin"?"dashboard":"product-edit")+"-"+width+".png"),Buffer.from(shot.data,"base64"));
+                await writeFile(join(output,shotName+"-"+width+".png"),Buffer.from(shot.data,"base64"));
             }
         }
     }

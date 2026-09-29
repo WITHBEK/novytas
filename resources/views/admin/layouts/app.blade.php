@@ -31,7 +31,8 @@
 @endauth
         {{-- The page title lives here (the page's only h1); content starts right below the bar. --}}
         @hasSection('back')<a class="topbar-back" href="@yield('back')" aria-label="Жагсаалт руу буцах" title="Жагсаалт руу буцах">←</a>@endif
-        <h1 class="topbar-title">@yield('title', 'Хяналтын самбар')</h1>
+        <h1 class="topbar-title"><span class="topbar-title-text">@yield('title', 'Хяналтын самбар')</span>@hasSection('title_count')<span class="topbar-count">@yield('title_count')</span>@endif</h1>
+        @hasSection('actions')<div class="topbar-actions">@yield('actions')</div>@endif
         <button class="theme-toggle secondary" type="button" data-theme-toggle aria-pressed="false" aria-label="Харанхуй горим руу шилжих"><x-admin.icon name="moon" class="theme-icon-moon" /><x-admin.icon name="sun" class="theme-icon-sun" /></button>
         @auth('admin')
             <form class="quick-search" action="{{ route('admin.products.index') }}" method="GET" role="search"><x-admin.icon name="search" /><label class="sr-only" for="quick-search">Бүтээгдэхүүн хурдан хайх</label><input id="quick-search" name="q" placeholder="Бүтээгдэхүүн хайх…" maxlength="100"><button type="submit" class="search-submit" aria-label="Хайх"><x-admin.icon name="arrow" /></button></form>

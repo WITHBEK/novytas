@@ -381,3 +381,14 @@ a.attention-notice:hover { filter: brightness(0.97); }
 .page-toolbar > :last-child:not(:first-child) { margin-left: auto; }
 .topbar-back { display: inline-grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; border: 1px solid var(--color-border); border-radius: 10px; color: var(--color-heading); font-size: 18px; line-height: 1; text-decoration: none; }
 .topbar-back:hover { border-color: var(--color-primary); color: var(--color-primary); text-decoration: none; }
+
+/* List pages: item count beside the title and the add button in the top bar */
+.topbar-title { display: flex; align-items: center; gap: 10px; }
+.topbar-count { display: inline-grid; place-items: center; min-width: 28px; height: 24px; padding: 0 8px; border-radius: 999px; background: var(--color-surface); border: 1px solid var(--color-border); color: var(--color-muted); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.topbar-add { min-height: 40px; padding: 8px 16px; gap: 8px; font-size: 14px; white-space: nowrap; }
+.topbar-add > span[aria-hidden] { font-size: 18px; line-height: 1; }
+@media (max-width: 1024px) { .topbar-add-label { display: none; } .topbar-add { width: 40px; padding: 0; justify-content: center; } }
+.topbar-title-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.topbar-count { flex-shrink: 0; white-space: nowrap; }
+@media (max-width: 420px) { .topbar-count { display: none; } }

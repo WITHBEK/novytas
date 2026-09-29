@@ -1,7 +1,8 @@
 @extends('admin.layouts.app')
 @section('title', 'Ангилал')
+@section('title_count', $categories->total())
+@section('actions')<a class="button topbar-add" href="{{ route('admin.categories.create') }}" aria-label="Ангилал нэмэх"><span aria-hidden="true">+</span><span class="topbar-add-label">Ангилал нэмэх</span></a>@endsection
 @section('content')
-<div class="page-heading page-toolbar"><p class="muted">Нийт {{ $categories->total() }} ангилал</p><a class="button" href="{{ route('admin.categories.create') }}">+ Ангилал нэмэх</a></div>
 <form class="panel filters" method="GET"><x-admin.field name="q" label="Нэр" :value="request('q')" /><button>Хайх</button><a href="{{ route('admin.categories.index') }}">Цэвэрлэх</a></form>
 <div class="panel"><div class="table-wrap"><table><thead><tr><th>Нэр</th><th>Дээд ангилал</th><th>Бүтээгдэхүүн</th><th>Эрэмбэ</th><th>Төлөв</th><th>Үйлдэл</th></tr></thead><tbody>
 @forelse($categories as $category)<tr><td><span @class(['tree-child' => $category->parent_id])>{{ $category->name }}</span></td><td>{{ $category->parent?->name ?: '—' }}</td><td>{{ $category->products_count }}</td><td>{{ $category->sort_order }}</td><td><x-admin.status :value="(int)$category->is_active" /></td><td><x-admin.actions><a href="{{ route('admin.categories.edit', $category->id) }}">Засах</a><x-admin.delete :action="route('admin.categories.destroy', $category->id)" /></x-admin.actions></td></tr>

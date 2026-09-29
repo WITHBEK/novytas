@@ -1,7 +1,8 @@
 @extends('admin.layouts.app')
 @section('title', 'Бүтээгдэхүүн')
+@section('title_count', $products->total())
+@section('actions')<a class="button topbar-add" href="{{ route('admin.products.create') }}" aria-label="Бүтээгдэхүүн нэмэх"><span aria-hidden="true">+</span><span class="topbar-add-label">Бүтээгдэхүүн нэмэх</span></a>@endsection
 @section('content')
-<div class="page-heading page-toolbar"><p class="muted">Нийт {{ $products->total() }} бүтээгдэхүүн</p><a class="button" href="{{ route('admin.products.create') }}">+ Бүтээгдэхүүн нэмэх</a></div>
 <form method="GET" class="panel filters">
 <x-admin.field name="q" label="Хайх" :value="request('q')" placeholder="Нэр, загвар" />
 <x-admin.field name="category" label="Ангилал" type="select"><option value="">Бүгд</option>@foreach($categories as $category)<option value="{{ $category->id }}" @selected(request('category') == $category->id)>{{ $category->name }}</option>@endforeach</x-admin.field>
