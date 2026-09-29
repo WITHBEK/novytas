@@ -1,3 +1,4 @@
+import "./theme";
 document.documentElement.classList.add("js");
 
 document.querySelectorAll("[data-lock-submit]").forEach(form => {

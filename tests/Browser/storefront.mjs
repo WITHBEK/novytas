@@ -11,7 +11,9 @@ const widths = [320, 375, 768, 1024, 1440];
 const temporary = await mkdtemp(join(tmpdir(), "novytas-storefront-ui-"));
 const database = join(temporary, "browser.sqlite");
 const profile = join(temporary, "chromium");
-const output = resolve("storage/app/ui-checks");
+// UI_THEME=dark reruns the same checks with the OS dark preference and keeps its screenshots apart.
+const dark = process.env.UI_THEME === "dark";
+const output = resolve("storage/app/ui-checks" + (dark ? "-dark" : ""));
 const php = process.env.PHP_BINARY || (process.platform === "win32"
     ? join(process.env.USERPROFILE, ".config/herd/bin/php84/php.exe") : "php");
 const chrome = process.env.CHROME_PATH || [
@@ -156,6 +158,7 @@ try {
         }
     };
     await call("Page.enable");
+    await call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: dark ? "dark" : "light" }] });
     await call("Runtime.enable");
     await call("Network.enable");
     for (const width of widths) {
@@ -181,6 +184,17 @@ try {
     assert.equal(await evaluate('document.getElementById("mobile-menu").hidden'), true);
     assert(await evaluate('document.activeElement.matches("[data-menu-toggle]")'));
     assert(await evaluate('getComputedStyle(document.activeElement).outlineStyle !== "none" && parseFloat(getComputedStyle(document.activeElement).outlineWidth) > 0'));
+
+    const initialTheme = dark ? "dark" : "light";
+    const flippedTheme = dark ? "light" : "dark";
+    assert.equal(await evaluate("document.documentElement.dataset.theme"), initialTheme, "Theme must follow the OS preference");
+    await evaluate('document.querySelector("[data-theme-toggle]").click()');
+    assert.equal(await evaluate("document.documentElement.dataset.theme"), flippedTheme);
+    assert.equal(await evaluate('document.querySelector("[data-theme-toggle]").getAttribute("aria-pressed")'), String(flippedTheme === "dark"));
+    await go("/");
+    assert.equal(await evaluate("document.documentElement.dataset.theme"), flippedTheme, "Chosen theme must persist across pages");
+    await evaluate('document.querySelector("[data-theme-toggle]").click()');
+    await evaluate('localStorage.removeItem("novytas-theme")');
 
     await go("/products");
     assert.equal(await evaluate('document.querySelector(".filters").open'), false);
@@ -240,7 +254,7 @@ try {
     const report = {
         passed: true, responsivePages: checked.length, widths,
         pages: checked,
-        interactions: ["keyboard mobile menu + Escape restores visible focus", "mobile category filter",
+        interactions: ["keyboard mobile menu + Escape restores visible focus", "theme toggle + persistence", "mobile category filter",
             "gallery selection", "guest add/update/remove", "empty checkout redirect",
             "populated checkout", "pending manual payment check", "fake verified payment confirmation"],
         payment: { driver: "fake", status: state.payment_status, stockBefore: 12, stockAfter: state.stock },

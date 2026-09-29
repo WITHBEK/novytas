@@ -9,6 +9,7 @@
             @endforeach
         </nav>
         <div class="header-actions">
+            <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Харанхуй горим руу шилжих"><x-icon name="moon" class="theme-icon-moon" /><x-icon name="sun" class="theme-icon-sun" /></button>
             <a class="icon-button" href="{{ route('products.index') }}#catalog-search" aria-label="Бүтээгдэхүүн хайх"><x-icon name="search" /></a>
             <span class="header-divider"></span>
             <a class="cart-link" href="{{ route('cart.index') }}" aria-label="Сагс, {{ $cartCount }} бүтээгдэхүүн"><x-icon name="cart" /><span class="cart-label">Сагс</span><span class="cart-count">{{ $cartCount }}</span></a>

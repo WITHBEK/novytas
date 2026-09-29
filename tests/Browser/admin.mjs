@@ -72,7 +72,9 @@ const chrome =
     ].find(existsSync);
 assert(chrome, "Set CHROME_PATH to an installed Chromium browser.");
 const profile = await mkdtemp(join(tmpdir(), "novytas-ui-"));
-const output = resolve("storage/app/admin-ui-checks");
+// UI_THEME=dark reruns the same checks with the OS dark preference and keeps its screenshots apart.
+const dark = process.env.UI_THEME === "dark";
+const output = resolve("storage/app/admin-ui-checks" + (dark ? "-dark" : ""));
 await mkdir(output, { recursive: true });
 const browser = spawn(
     chrome,
@@ -170,6 +172,7 @@ try {
         );
     };
     await call("Page.enable");
+    await call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: dark ? "dark" : "light" }] });
     await call("Runtime.enable");
     for (let attempt = 0; attempt < 100; attempt++) {
         try { if ((await fetch(origin + "/admin/login")).ok) break; } catch {}

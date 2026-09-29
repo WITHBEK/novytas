@@ -25,7 +25,7 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
-/storage/app/admin-ui-checks
-/storage/app/ui-checks
+/storage/app/admin-ui-checks*
+/storage/app/ui-checks*
 /storage/app/*.json
 /storage/app/*.backup

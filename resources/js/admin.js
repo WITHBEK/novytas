@@ -1,3 +1,4 @@
+import "./theme";
 const toggle = document.querySelector("[data-sidebar-toggle]");
 const sidebar = document.getElementById("admin-sidebar");
 function closeSidebar() {

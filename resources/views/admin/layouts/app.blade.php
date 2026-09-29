@@ -5,6 +5,7 @@
     <meta name="robots" content="noindex,nofollow">
     <title>
 @yield('title', 'Хяналтын самбар') — NOVYTAS Admin</title>
+    @include('partials.theme-init')
     @vite(['resources/css/admin.css', 'resources/js/admin.js'])
 </head>
 <body class="admin-app">
@@ -30,6 +31,7 @@
 @endauth
         <span class="topbar-title">
 @yield('title', 'Хяналтын самбар')</span>
+        <button class="theme-toggle secondary" type="button" data-theme-toggle aria-pressed="false" aria-label="Харанхуй горим руу шилжих"><x-admin.icon name="moon" class="theme-icon-moon" /><x-admin.icon name="sun" class="theme-icon-sun" /></button>
         @auth('admin')
             <form class="quick-search" action="{{ route('admin.products.index') }}" method="GET" role="search"><x-admin.icon name="search" /><label class="sr-only" for="quick-search">Бүтээгдэхүүн хурдан хайх</label><input id="quick-search" name="q" placeholder="Бүтээгдэхүүн хайх…" maxlength="100"><button type="submit" class="search-submit" aria-label="Хайх"><x-admin.icon name="arrow" /></button></form>
             <details class="profile-menu"><summary><span class="avatar">{{ mb_substr(auth('admin')->user()->name, 0, 1) }}</span><span class="admin-name">{{ auth('admin')->user()->name }}<small>Администратор</small></span><span aria-hidden="true">⌄</span></summary><div class="profile-popover"><strong>{{ auth('admin')->user()->name }}</strong><a href="{{ route('home') }}">Вэбсайт үзэх ↗</a><form action="{{ route('admin.logout') }}" method="POST">
