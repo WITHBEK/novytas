@@ -208,7 +208,7 @@ try {
     await responsive("payment");
     let state = await fixture("state");
     assert.equal(state.payment_status, "pending");
-    assert.equal(state.stock, 12);
+    assert.equal(state.stock, 9);
     assert.equal(state.payment_provider, "fake_qpay");
     assert.equal(Number(state.order_total), 7350000);
     await evaluate('[...document.forms].find(form=>form.action.endsWith("/check")).requestSubmit()');
@@ -216,7 +216,7 @@ try {
     assert.equal(await evaluate("location.pathname"), paymentPath);
     state = await fixture("state");
     assert.equal(state.payment_status, "pending");
-    assert.equal(state.stock, 12);
+    assert.equal(state.stock, 9);
     await evaluate('[...document.forms].find(form=>form.action.endsWith("/fake-success")).requestSubmit()');
     await until('location.pathname.endsWith("/success") && document.readyState === "complete" && !!document.querySelector(".confirmation-heading")');
     assert(await evaluate('document.body.textContent.includes("Browser Guest Checkout")'));

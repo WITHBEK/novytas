@@ -25,6 +25,7 @@ foreach ([
     '2026_09_27_115510_extend_product_domain.php',
     '2026_09_27_122044_create_admin_and_order_tables.php',
     '2026_09_27_232034_extend_orders_for_guest_checkout.php',
+    '2026_09_29_090000_add_stock_reservation_to_orders.php',
 ] as $migration) {
     Artisan::call('migrate', ['--path' => 'database/migrations/'.$migration, '--force' => true]);
 }

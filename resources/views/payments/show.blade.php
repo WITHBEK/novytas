@@ -46,7 +46,14 @@
         @if((!$payment || ($payment->metadata['invoice_state'] ?? null) === 'retryable' || ($payment->provider === 'fake_qpay' && in_array($payment->status,['failed','expired']))) && $order->order_status !== \App\OrderStatus::Cancelled)
             <form method="POST" action="{{ route('payment.retry',$order->order_number) }}" data-lock-submit>@csrf<button class="button button-primary">Төлбөр дахин үүсгэх</button></form>
         @endif
-        <p class="checkout-help">Захиалгын бүтээгдэхүүн, үнэ хадгалагдсан. Төлбөр баталгаажих үед нөөцийг дахин шалгана.</p>
+        @if($order->order_status === \App\OrderStatus::Cancelled)
+            <p class="notice" role="status">{{ $order->payment_status === 'expired' ? 'Төлбөрийн хугацаа дууссан тул захиалга цуцлагдлаа.' : 'Энэ захиалга цуцлагдсан.' }} Сагсаа шалгаад шинээр захиална уу.</p>
+            <a class="button button-primary" href="{{ route('checkout.index') }}">Дахин захиалах</a>
+        @elseif($order->stock_state === 'reserved' && $order->reservation_expires_at)
+            <p class="checkout-help reservation-note"><x-icon name="clock" />Бараа таны нэр дээр <strong>{{ $order->reservation_expires_at->format('H:i') }}</strong> хүртэл хадгалагдана. Энэ хугацаанд төлбөрөө хийнэ үү.</p>
+        @else
+            <p class="checkout-help">Захиалгын бүтээгдэхүүн, үнэ хадгалагдсан.</p>
+        @endif
         <a class="text-link" href="{{ route('cart.index') }}">Сагс руу буцах</a>
     </section>
 </div>
