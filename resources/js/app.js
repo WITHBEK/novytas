@@ -175,3 +175,45 @@ document.querySelectorAll("[data-cooldown]").forEach(button => {
     };
     tick();
 });
+
+// Payment page: watch for the QPay callback to mark the order paid, and ask QPay directly when the
+// customer returns from a bank app. Pauses while the tab is hidden; stops after 20 minutes.
+const paymentPoll = document.querySelector("[data-payment-poll]");
+if (paymentPoll) {
+    const url = paymentPoll.dataset.paymentPoll;
+    const stopAt = Date.now() + 20 * 60 * 1000;
+    let timer = null;
+    let busy = false;
+    const check = async (verify = false) => {
+        if (busy || Date.now() > stopAt) return;
+        busy = true;
+        let delay = 4000;
+        try {
+            const response = await fetch(url + (verify ? "?verify=1" : ""), { headers: { Accept: "application/json" }, credentials: "same-origin" });
+            if (response.status === 429) delay = 15000;
+            if (response.ok) {
+                const result = await response.json();
+                if (result.paid && result.redirect) {
+                    paymentPoll.textContent = "Төлбөр баталгаажлаа. Шилжүүлж байна…";
+                    window.location.assign(result.redirect);
+                    return;
+                }
+            }
+        } catch {
+            delay = 10000; // offline or network hiccup: keep trying, a little slower
+        } finally {
+            busy = false;
+        }
+        schedule(delay);
+    };
+    const schedule = delay => {
+        clearTimeout(timer);
+        if (!document.hidden && Date.now() < stopAt) timer = setTimeout(() => check(), delay);
+    };
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden) clearTimeout(timer);
+        else check(true); // back from the bank app
+    });
+    window.addEventListener("pageshow", event => { if (event.persisted) check(true); });
+    schedule(4000);
+}

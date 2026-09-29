@@ -41,9 +41,13 @@ class FakeQPayGateway implements PaymentGateway
             throw new \LogicException('An order and its snapshots must exist before invoicing.');
         }
 
+        // Demo bank buttons so the payment page layout can be reviewed locally; they go nowhere.
+        $banks = collect(['Хаан банк', 'Голомт банк', 'Худалдаа хөгжлийн банк', 'Хас банк', 'Төрийн банк', 'qPay хэтэвч'])
+            ->map(fn ($name) => ['name' => $name, 'description' => 'Туршилт', 'logo' => null, 'link' => '#demo-bank'])->all();
+
         return [
             'invoice_id' => 'FAKE-NV-'.Str::upper(Str::random(20)),
-            'metadata' => ['fake_receipt' => ['status' => PaymentStatus::Pending->value]],
+            'metadata' => ['fake_receipt' => ['status' => PaymentStatus::Pending->value], 'invoice' => ['deeplinks' => $banks]],
         ];
     }
 

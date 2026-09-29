@@ -213,6 +213,32 @@ class GuestPaymentTest extends TestCase
         $this->assertSame(3, $product->fresh()->stock_quantity);
     }
 
+    public function test_status_endpoint_reads_state_and_verifies_only_when_asked(): void
+    {
+        [, $order] = $this->pending();
+        $url = '/payment/'.$order->order_number.'/status';
+        $this->get('/payment/'.$order->order_number)->assertSee('data-payment-poll', false);
+        $this->getJson($url)->assertOk()->assertExactJson(['paid' => false, 'status' => 'pending', 'redirect' => null]);
+        // Paid at the provider: a plain poll does not call QPay; returning from the bank app does.
+        app(FakeQPayGateway::class)->simulateSuccess($order);
+        $this->getJson($url)->assertJson(['paid' => false]);
+        $this->getJson($url.'?verify=1')->assertJson(['paid' => true, 'redirect' => url('/orders/'.$order->order_number.'/success')]);
+        $this->get('/orders/'.$order->order_number.'/success')->assertOk()->assertSessionMissing('cart.items');
+        $this->flushSession();
+        $this->getJson($url)->assertNotFound();
+    }
+
+    public function test_status_verification_is_limited_per_order(): void
+    {
+        [, $order] = $this->pending();
+        $url = '/payment/'.$order->order_number.'/status?verify=1';
+        $this->getJson($url)->assertJson(['paid' => false]);
+        app(FakeQPayGateway::class)->simulateSuccess($order);
+        $this->getJson($url)->assertJson(['paid' => false]);
+        $this->travel(11)->seconds();
+        $this->getJson($url)->assertJson(['paid' => true]);
+    }
+
     public function test_payment_check_is_rate_limited(): void
     {
         [, $order] = $this->pending();

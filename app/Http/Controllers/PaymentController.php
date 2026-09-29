@@ -8,7 +8,11 @@ use App\Models\Order;
 use App\Services\CartService;
 use App\Services\Payments\FakeQPayGateway;
 use App\Services\PaymentService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class PaymentController extends Controller
@@ -35,6 +39,28 @@ class PaymentController extends Controller
         }
 
         return $this->result($order, $cart);
+    }
+
+    /**
+     * Polled by the payment page. Normally reads our own record, which the QPay callback updates.
+     * With ?verify=1 (the customer came back from a bank app) it also asks QPay, at most once per
+     * 10 seconds per order, so a missed callback does not leave the customer waiting.
+     */
+    public function status(Request $request, Order $order, PaymentService $payments): JsonResponse
+    {
+        if (! $order->isPaid() && $request->boolean('verify') && Cache::add('payment-verify:'.$order->id, true, 10)) {
+            try {
+                $order = $payments->verifyAndFinalize($order);
+            } catch (PaymentUnavailableException|ValidationException) {
+                $order = $order->fresh();
+            }
+        }
+
+        return response()->json([
+            'paid' => $order->isPaid(),
+            'status' => $order->payment_status,
+            'redirect' => $order->isPaid() ? route('orders.success', $order->order_number) : null,
+        ]);
     }
 
     public function simulate(PaymentActionRequest $request, Order $order, FakeQPayGateway $gateway, PaymentService $payments, CartService $cart): RedirectResponse
