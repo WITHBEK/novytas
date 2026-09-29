@@ -95,13 +95,15 @@ function darken(string $hex, string $role): string
     [$r, $g, $b] = array_map(fn ($i) => hexdec(substr($hex, $i, 2)) / 255, [0, 2, 4]);
     $alpha = strlen($hex) === 8 ? substr($hex, 6, 2) : '';
     [$h, $s, $l] = toHsl($r, $g, $b);
+    // The light palette's greys are all tinted green; dark mode keeps them neutral so only real accents stay green.
+    $greenish = $h > 60 / 360 && $h < 180 / 360;
     if ($role === 's' && $l > 0.5) {
-        [$s, $l] = [min($s, 0.16), 0.085 + (1 - $l) * 0.95];   // light surface → dark surface
-        if ($h > 50 / 360 && $h < 140 / 360) {
-            $h = 150 / 360;                                     // yellow-green greys turn olive when dark; use the brand green hue
-        }
+        $l = 0.085 + (1 - $l) * 0.95;                           // light surface → dark surface
+        $s = $greenish && $s < 0.6 ? 0 : min($s, 0.16);         // pastel greens → neutral; status tints (warning, error) keep their hue
     } elseif ($role === 't' && $l < 0.65) {
-        [$s, $l] = [min($s, 0.5), 0.93 - $l * 0.5];            // dark text → light text
+        $accent = $greenish && $s >= 0.35;
+        $s = $greenish && ! $accent ? 0 : min($s, 0.5);         // green-grey text → neutral; brand green and red stay
+        $l = $accent ? 0.62 : 0.93 - $l * 0.5;                  // dark text → light text; brand green as a clear accent, not a pale wash
     } else {
         return '#'.$hex;                                        // strong fills and light-on-dark text stay
     }
