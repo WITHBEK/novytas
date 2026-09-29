@@ -1,11 +1,43 @@
 @extends('layouts.app')
 @section('title', 'Холбоо барих — NOVYTAS')
+@section('description', 'Новитас ХХК-тай холбогдох: утас, имэйл, хаяг, байршил. Эмнэлгийн тоног төхөөрөмж, эм, эмнэлгийн хэрэгслийн нийлүүлэлт.')
 @section('content')
-<div class="page-heading"><div class="container"><x-breadcrumb :items="['Холбоо барих' => null]" /><span class="eyebrow">ЯРИЛЦАХААС ЭХЭЛЦГЭЭЕ</span><h1>Бид танд туслахад бэлэн.</h1><p>Бүтээгдэхүүн, тоног төхөөрөмж, нийлүүлэлтийн талаар бидэнтэй холбогдоорой.</p></div></div>
-<section class="container section contact-layout"><div><h2>Холбоо барих мэдээлэл</h2><div class="contact-list">
-@foreach(['phone' => ['phone','Утас'], 'email' => ['mail','Имэйл'], 'address' => ['pin','Хаяг'], 'hours' => ['clock','Ажиллах цаг']] as $key => [$icon,$label])
-@if(config('storefront.'.$key))<div><span class="contact-icon"><x-icon :name="$icon" /></span><div><h3>{{ $label }}</h3>@if($key === 'phone')<a href="tel:{{ preg_replace('/[^+0-9]/', '', config('storefront.phone')) }}">{{ config('storefront.phone') }}</a>@elseif($key === 'email')<a href="mailto:{{ config('storefront.email') }}">{{ config('storefront.email') }}</a>@else<p>{{ config('storefront.'.$key) }}</p>@endif</div></div>@endif
-@endforeach
-@if(!config('storefront.phone') && !config('storefront.email') && !config('storefront.address'))<p class="muted">Холбоо барих мэдээлэл шинэчлэгдэж байна. Бүтээгдэхүүний мэдээллийг каталогоос үзэх боломжтой.</p>@endif
-</div></div><aside class="cooperation-card" id="cooperation"><span class="eyebrow">БАЙГУУЛЛАГЫН ХАМТЫН АЖИЛЛАГАА</span><h2>Таны хэрэгцээнд<br>нийцсэн нийлүүлэлт.</h2><p>Эмнэлэг, байгууллагын тоног төхөөрөмжийн сонголт, бүтээгдэхүүний бэлэн байдал, нийлүүлэлтийн нөхцөлийг хамтдаа ярилцъя.</p><a class="button button-outline" href="{{ route('products.index') }}">Бүтээгдэхүүн үзэх <x-icon name="arrow" /></a></aside></section>
+@php($phones = config('storefront.phones'))
+<div class="page-heading"><div class="container"><x-breadcrumb :items="['Холбоо барих' => null]" /><span class="eyebrow">ЯРИЛЦАХААС ЭХЭЛЦГЭЭЕ</span><h1>Бид танд туслахад бэлэн.</h1><p>Эмнэлгийн тоног төхөөрөмж, эм, эмнэлгийн хэрэгслийн нийлүүлэлт болон хамтын ажиллагааны талаар бидэнтэй холбогдоорой.</p></div></div>
+<section class="container section contact-layout">
+    <div>
+        <h2>Холбоо барих мэдээлэл</h2>
+        <div class="contact-list">
+            @if($phones)
+                <div><span class="contact-icon"><x-icon name="phone" /></span><div><h3>Утас</h3>@foreach($phones as $phone)<a href="tel:{{ preg_replace('/[^+0-9]/', '', $phone) }}">{{ $phone }}</a>@if(!$loop->last)<br>@endif @endforeach</div></div>
+            @endif
+            @if(config('storefront.email'))
+                <div><span class="contact-icon"><x-icon name="mail" /></span><div><h3>Имэйл</h3><a href="mailto:{{ config('storefront.email') }}">{{ config('storefront.email') }}</a></div></div>
+            @endif
+            @if(config('storefront.address'))
+                <div><span class="contact-icon"><x-icon name="pin" /></span><div><h3>Хаяг</h3><p>{{ config('storefront.address') }}</p></div></div>
+            @endif
+            @if(config('storefront.hours'))
+                <div><span class="contact-icon"><x-icon name="clock" /></span><div><h3>Ажиллах цаг</h3><p>{{ config('storefront.hours') }}</p></div></div>
+            @endif
+            @if(config('storefront.website') || config('storefront.facebook'))
+                <div><span class="contact-icon"><x-icon name="globe" /></span><div><h3>Вэб / Сошиал</h3>
+                    @if(config('storefront.website'))<a href="{{ config('storefront.website') }}" rel="noopener">{{ preg_replace('#^https?://#', '', config('storefront.website')) }}</a>@endif
+                    @if(config('storefront.facebook'))@if(config('storefront.website'))<br>@endif<a href="{{ config('storefront.facebook') }}" target="_blank" rel="noopener">Facebook хуудас</a>@endif
+                </div></div>
+            @endif
+            @if(config('storefront.company.contact_person'))
+                <div><span class="contact-icon"><x-icon name="user" /></span><div><h3>Холбоо барих хүн</h3><p><strong>{{ config('storefront.company.contact_person') }}</strong><br>{{ config('storefront.company.contact_role') }}</p></div></div>
+            @endif
+        </div>
+    </div>
+    <aside class="cooperation-card" id="cooperation">
+        <span class="eyebrow">ХАМТЫН АЖИЛЛАГАА</span>
+        <h2>Урт хугацааны,<br>харилцан ашигтай түншлэл.</h2>
+        <p>Бид эмнэлэг, клиник, эмийн сангийн сүлжээ, түгээлтийн байгууллагуудтай урт хугацаанд хамтран ажиллахыг эрхэмлэдэг.</p>
+        <p>Гадаадын үйлдвэрлэгч, нийлүүлэгчдийн хувьд Монголын зах зээлд албан ёсны төлөөлөгч, дистрибьютерээр ажиллах бүрэн боломжтой.</p>
+        @if(config('storefront.email'))<a class="button button-primary" href="mailto:{{ config('storefront.email') }}?subject={{ rawurlencode('Хамтын ажиллагааны санал') }}">Санал илгээх <x-icon name="arrow" /></a>@endif
+    </aside>
+</section>
+<div class="container section-tight"><x-location-map /></div>
 @endsection

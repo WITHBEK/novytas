@@ -185,6 +185,27 @@ class StorefrontTest extends TestCase
         $this->post('/auth/request-otp')->assertNotFound();
     }
 
+    public function test_company_profile_is_shown_on_about_contact_and_footer(): void
+    {
+        $this->get('/about')->assertOk()->assertSee('Новитас ХХК')->assertSee('6449808')
+            ->assertSee('Хүүхдийн эрхийн тухай конвенц')->assertSee('"@type":"Organization"', false);
+        $this->get('/contact')->assertOk()->assertSee('+976 99034752')->assertSee('tel:+97672225222', false)
+            ->assertSee('Novytas8383@gmail.com')->assertSee('Ц. Номин-Эрдэнэ');
+        $this->get('/')->assertOk()->assertSee('+976 99034752');
+    }
+
+    public function test_contact_map_uses_embed_api_only_when_a_key_is_configured(): void
+    {
+        config(['storefront.map.key' => null]);
+        $this->get('/contact')->assertOk()->assertDontSee('maps/embed', false)
+            ->assertSee('https://www.google.com/maps/search/?api=1', false);
+
+        config(['storefront.map.key' => 'test-key<"', 'storefront.map.query' => '47.9189,106.9176']);
+        $this->get('/contact')->assertOk()
+            ->assertSee('https://www.google.com/maps/embed/v1/place?key=test-key%3C%22&amp;q=47.9189%2C106.9176', false)
+            ->assertSee('referrerpolicy="no-referrer-when-downgrade"', false);
+    }
+
     public function test_catalog_eager_loads_relations_without_query_growth_per_card(): void
     {
         Product::factory()->count(12)->create();
