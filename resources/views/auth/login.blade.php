@@ -6,6 +6,7 @@
     <section class="auth-card" aria-labelledby="auth-title">
         <span class="eyebrow">ХЭРЭГЛЭГЧ</span>
         <h1 id="auth-title">Нэвтрэх</h1>
+        @if(str_contains((string) session('url.intended'), '/checkout'))<p class="notice" role="status">Захиалга хийхийн тулд нэвтэрнэ үү. Бүртгэлгүй бол нэг минутад бүртгүүлнэ.</p>@endif
         <form class="auth-form" method="POST" action="{{ route('login.store') }}" data-lock-submit>
             @csrf
             <label for="login-phone">Утасны дугаар</label>
@@ -18,7 +19,7 @@
             <x-google-button />
         @endif
         <p class="auth-note">Бүртгэлгүй юу? <a href="{{ route('register', request()->only('next')) }}">Бүртгүүлэх</a></p>
-        <p class="auth-note">Кодоо мартсан бол <a href="{{ route('contact') }}">бидэнтэй холбогдоно</a> уу. Нэвтрэхгүйгээр ч <a href="{{ route('cart.index') }}">захиалах</a> боломжтой.</p>
+        <p class="auth-note">Кодоо мартсан бол <a href="{{ route('contact') }}">бидэнтэй холбогдоно</a> уу.</p>
     </section>
     <aside class="auth-benefits" aria-label="Нэвтэрсний давуу тал">
         <h2>Нэвтэрвэл</h2>

@@ -8,6 +8,7 @@ use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductImage;
+use App\Models\User;
 use App\Services\ProductImageService;
 use App\Services\ProductManagementService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -291,6 +292,7 @@ class ProductDomainTest extends TestCase
     public function test_checkout_removes_products_that_have_sold_out(): void
     {
         $product = Product::factory()->create();
+        $this->actingAs(User::factory()->create());
         $this->post('/cart', ['product_id' => $product->id, 'quantity' => 1, 'price' => 1]);
         $product->update(['stock_quantity' => 0]);
         $this->get('/checkout')->assertRedirect('/cart')->assertSessionMissing('cart.items.'.$product->id);

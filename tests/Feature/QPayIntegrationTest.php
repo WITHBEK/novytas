@@ -9,6 +9,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Payment;
 use App\Models\Product;
+use App\Models\User;
 use App\Services\Payments\FakeQPayGateway;
 use App\Services\Payments\QPayGateway;
 use App\Services\PaymentService;
@@ -257,6 +258,7 @@ class QPayIntegrationTest extends TestCase
         $this->fakeProvider();
         config(['shop.delivery_fee' => 0]);
         $product = Product::factory()->create(['price' => 10000, 'stock_quantity' => 5]);
+        $this->actingAs(User::factory()->create());
         $this->post('/cart', ['product_id' => $product->id, 'quantity' => 2]);
         $this->get('/checkout')->assertOk();
         $data = ['customer_name' => 'Test', 'phone' => '99112233', 'delivery_address' => 'Test address',
@@ -268,6 +270,7 @@ class QPayIntegrationTest extends TestCase
         $this->get('/payment/'.$order->order_number)->assertOk()->assertSee('data:image/png;base64,', false)
             ->assertSee('testbank://q?data=123', false)->assertDontSee('must-not-persist')->assertDontSee('test-secret')->assertDontSee('test-access-token');
         $this->flushSession();
+        $this->actingAs(User::factory()->create());
         $this->get('/payment/'.$order->order_number)->assertNotFound();
         $this->get('/payment/'.$order->id)->assertNotFound();
         Http::assertSentCount(2);

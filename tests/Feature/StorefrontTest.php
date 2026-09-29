@@ -6,6 +6,7 @@ use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductImage;
+use App\Models\User;
 use Database\Seeders\CatalogDemoSeeder;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -180,7 +181,9 @@ class StorefrontTest extends TestCase
         foreach (['/about', '/news', '/contact', '/cart'] as $url) {
             $this->get($url)->assertOk();
         }
-        $this->get('/checkout')->assertRedirect('/cart');
+        // Placing an order needs an account; an empty cart sends a signed-in customer back to the cart.
+        $this->get('/checkout')->assertRedirect('/login');
+        $this->actingAs(User::factory()->create())->get('/checkout')->assertRedirect('/cart');
         $this->post('/auth/request-otp')->assertNotFound();
     }
 

@@ -7,12 +7,20 @@ use App\Exceptions\PaymentUnavailableException;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Product;
+use App\Models\User;
 use App\Services\PhoneNormalizer;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class GuestCheckoutTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // Placing an order requires a signed-in customer.
+        $this->actingAs(User::factory()->create());
+    }
+
     protected function checkoutData(Product $product, int $quantity = 2): array
     {
         $this->post('/cart', ['product_id' => $product->id, 'quantity' => $quantity])->assertRedirect();
@@ -52,7 +60,7 @@ class GuestCheckoutTest extends TestCase
         $this->assertSame(2, session('cart.items.'.$product->id));
         $product->update(['price' => 999]);
         $this->assertSame(125000, $item->fresh()->unit_price);
-        $this->assertGuest();
+        $this->assertSame(auth()->id(), $order->user_id);
     }
 
     public function test_empty_cart_and_required_fields_are_rejected(): void

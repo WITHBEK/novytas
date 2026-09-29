@@ -267,7 +267,22 @@ try {
     await until('location.pathname==="/admin/login" && !!document.querySelector(".login-card")');
     await go("/cart");
     assert.equal(await evaluate('document.querySelector(".cart-count").textContent'),"1");
-    await go('/checkout');
+    // Placing an order needs an account: register (the code goes into the six boxes) and land on checkout.
+    const registerCustomer = async (phone) => {
+        await evaluate(`document.getElementById("register-name").value="Browser Customer"; document.getElementById("register-phone").value="${phone}"`);
+        for (const id of ["register-password-1", "register-password-confirm-1"]) {
+            await evaluate(`document.getElementById("${id}").focus()`);
+            for (const digit of "482915") await call("Input.insertText", { text: digit });
+        }
+        await evaluate('document.querySelector(".auth-form").requestSubmit()');
+        await until('document.readyState === "complete" && (location.pathname !== "/register" || !!document.querySelector(".notice-error"))');
+        const landed = await evaluate('JSON.stringify({ path: location.pathname, errors: document.querySelector(".notice-error")?.textContent.trim() || null })');
+        assert.equal(JSON.parse(landed).path, "/checkout", "Registration should continue to checkout: " + landed);
+        await until('!!document.querySelector(".checkout-form")');
+    };
+    await call("Page.navigate", { url: origin + "/register?next=checkout" });
+    await until('location.pathname === "/register" && document.readyState === "complete" && !!document.getElementById("register-password-1")');
+    await registerCustomer("95556677");
     const checkoutPages = [];
     const checkResponsive = async (label) => {
         for (const width of [320,375,768,1024,1440]) {

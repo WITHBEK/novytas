@@ -4,6 +4,7 @@ use App\Http\Middleware\AdminAuthenticate;
 use App\Http\Middleware\AdminSession;
 use App\Http\Middleware\EnsureCustomerIsActive;
 use App\Http\Middleware\GuestOrderAccess;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -30,7 +31,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
                 return response()->json(['message' => 'Callback could not be processed'], $status);
             }
-            if (! $request->is('admin', 'admin/*', 'checkout', 'payment/*', 'orders/*') || $exception instanceof ValidationException) {
+            if (! $request->is('admin', 'admin/*', 'checkout', 'payment/*', 'orders/*') || $exception instanceof ValidationException
+                || $exception instanceof AuthenticationException) {
                 return null;
             }
             $status = $exception instanceof HttpExceptionInterface ? $exception->getStatusCode() : 500;

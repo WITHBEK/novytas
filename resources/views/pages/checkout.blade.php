@@ -9,10 +9,7 @@
         <form method="POST" action="{{ route('checkout.store') }}" class="checkout-form" data-lock-submit>
             @csrf<input type="hidden" name="checkout_token" value="{{ $checkoutToken }}">
             <h2>Хүргэлтийн мэдээлэл</h2>
-            <p class="checkout-help">Бүртгэл үүсгэх шаардлагагүй. Захиалгатай холбоо барих мэдээллээ оруулна уу.</p>
-            @guest('web')
-                <p class="checkout-signin"><x-icon name="user" /><span><a href="{{ route('login', ['next' => 'checkout']) }}">Нэвтэрвэл</a> мэдээлэл тань бөглөгдөж, захиалга бүртгэлд тань хадгалагдана.</span></p>
-            @endguest
+            <p class="checkout-help">Захиалга таны бүртгэлд хадгалагдана. Хүргэлтийн мэдээллээ шалгана уу.</p>
             @foreach(['customer_name'=>'Овог нэр', 'phone'=>'Утасны дугаар', 'delivery_address'=>'Хүргэлтийн хаяг', 'note'=>'Нэмэлт тайлбар'] as $field=>$label)
             <div class="checkout-field">
                 <label for="checkout-{{ $field }}">{{ $label }} @if($field!=='note')<span aria-hidden="true">*</span>@endif</label>

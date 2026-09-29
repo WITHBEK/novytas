@@ -169,8 +169,8 @@ try {
             await go(path);
             await inspect(label, width);
         }
-        await go("/checkout", "/cart");
-        assert(await evaluate('!!document.querySelector(".empty-state")'));
+        await go("/checkout", "/login");
+        assert(await evaluate('!!document.querySelector(".auth-form")'), "Guests are asked to sign in before checkout");
     }
 
     await viewport(1440);
@@ -236,7 +236,22 @@ try {
     await until('document.querySelector(".cart-count")?.textContent === "3" && document.readyState === "complete"');
     assert(await evaluate('document.querySelector(".summary-total").textContent.includes("7,350,000")'));
     await responsive("cart");
-    await go("/checkout");
+    await go("/checkout", "/login");
+    // Placing an order needs an account: register (the code goes into the six boxes) and land on checkout.
+    const registerCustomer = async (phone) => {
+        await evaluate(`document.getElementById("register-name").value="Browser Customer"; document.getElementById("register-phone").value="${phone}"`);
+        for (const id of ["register-password-1", "register-password-confirm-1"]) {
+            await evaluate(`document.getElementById("${id}").focus()`);
+            for (const digit of "482915") await call("Input.insertText", { text: digit });
+        }
+        await evaluate('document.querySelector(".auth-form").requestSubmit()');
+        await until('document.readyState === "complete" && (location.pathname !== "/register" || !!document.querySelector(".notice-error"))');
+        const landed = await evaluate('JSON.stringify({ path: location.pathname, errors: document.querySelector(".notice-error")?.textContent.trim() || null })');
+        assert.equal(JSON.parse(landed).path, "/checkout", "Registration should continue to checkout: " + landed);
+        await until('!!document.querySelector(".checkout-form")');
+    };
+    await go("/register?next=checkout");
+    await registerCustomer("99112233");
     assert(await evaluate('!!document.querySelector(".checkout-form [name=checkout_token]")'));
     await responsive("checkout");
     await evaluate('document.querySelector("[name=customer_name]").value="Browser Guest Checkout"; document.querySelector("[name=phone]").value="99112233"; document.querySelector("[name=delivery_address]").value="Browser test delivery address"; document.querySelector(".checkout-form").requestSubmit()');

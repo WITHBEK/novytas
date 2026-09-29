@@ -29,8 +29,11 @@ Route::post('/cart', [CartController::class, 'store'])->block(10, 10)->name('car
 Route::patch('/cart/{product}', [CartController::class, 'update'])->whereNumber('product')->block(10, 10)->name('cart.update');
 Route::delete('/cart/{product}', [CartController::class, 'destroy'])->whereNumber('product')->block(10, 10)->name('cart.destroy');
 Route::delete('/cart', [CartController::class, 'clear'])->block(10, 10)->name('cart.clear');
-Route::get('/checkout', [CheckoutController::class, 'index'])->block(10, 10)->name('checkout.index');
-Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:10,1,checkout-payment:')->block(10, 10)->name('checkout.store');
+// Browsing and the cart are open to everyone; placing an order requires a signed-in customer.
+Route::middleware('auth')->group(function () {
+    Route::get('/checkout', [CheckoutController::class, 'index'])->block(10, 10)->name('checkout.index');
+    Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:10,1,checkout-payment:')->block(10, 10)->name('checkout.store');
+});
 Route::middleware('guest.order')->group(function () {
     Route::get('/payment/{order:order_number}', [PaymentController::class, 'show'])->block(10, 10)->name('payment.show');
     Route::get('/payment/{order:order_number}/status', [PaymentController::class, 'status'])->middleware('throttle:40,1,payment-status:')->name('payment.status');
@@ -40,7 +43,7 @@ Route::middleware('guest.order')->group(function () {
     Route::get('/orders/{order:order_number}/success', [OrderController::class, 'success'])->block(10, 10)->name('orders.success');
 });
 
-// Customer accounts: phone + password or Google. Signing in is optional; guest checkout stays available.
+// Customer accounts: phone + 6-digit code or Google. Required to place an order.
 Route::get('/login', [CustomerLoginController::class, 'show'])->name('login');
 Route::post('/login', [CustomerLoginController::class, 'store'])->middleware('throttle:20,1,customer-login:')->name('login.store');
 Route::get('/register', [RegisterController::class, 'show'])->name('register');
@@ -51,7 +54,6 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [CustomerLoginController::class, 'logout'])->name('logout');
     Route::get('/account', [AccountController::class, 'index'])->name('account');
     Route::patch('/account', [AccountController::class, 'update'])->name('account.update');
-    Route::put('/account/password', [AccountController::class, 'password'])->middleware('throttle:10,1,customer-password:')->name('account.password');
 });
 
 require __DIR__.'/admin.php';

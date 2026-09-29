@@ -48,6 +48,7 @@ foreach ([
     '2026_09_27_232034_extend_orders_for_guest_checkout.php',
     '2026_09_29_090000_add_stock_reservation_to_orders.php',
     '2026_09_29_120000_add_customer_accounts.php',
+    '2026_09_29_180000_replace_phone_codes_with_passwords.php',
 ] as $migration) {
     Artisan::call('migrate', ['--path' => 'database/migrations/'.$migration, '--force' => true, '--no-interaction' => true]);
 }

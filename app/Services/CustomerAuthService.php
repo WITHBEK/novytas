@@ -8,7 +8,6 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Laravel\Socialite\Contracts\User as SocialUser;
 
@@ -64,23 +63,6 @@ class CustomerAuthService
         RateLimiter::clear(array_key_last($keys));
 
         return $this->login($request, $user);
-    }
-
-    /** Adds or changes phone/password on the signed-in account. Changing an existing password needs the current one. */
-    public function updateCredentials(User $user, ?string $phone, string $password, ?string $current): void
-    {
-        if ($user->password && ! Hash::check((string) $current, $user->password)) {
-            throw ValidationException::withMessages(['current_password' => 'Одоогийн код буруу байна.']);
-        }
-        DB::transaction(function () use ($user, $phone, $password) {
-            if ($phone && $phone !== $user->phone) {
-                if (User::where('phone', $phone)->whereKeyNot($user->id)->lockForUpdate()->exists()) {
-                    throw ValidationException::withMessages(['phone' => 'Энэ дугаар өөр бүртгэлд холбогдсон байна.']);
-                }
-                $user->phone = $phone;
-            }
-            $user->forceFill(['password' => $password, 'remember_token' => Str::random(60)])->save();
-        });
     }
 
     public function signInWithGoogle(Request $request, SocialUser $google): User

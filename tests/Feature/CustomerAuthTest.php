@@ -72,36 +72,26 @@ class CustomerAuthTest extends TestCase
         $this->post('/login', ['phone' => '99112233', 'password' => '482915'])->assertRedirect('/account');
     }
 
+    public function test_checkout_asks_guests_to_sign_in_and_returns_there_afterwards(): void
+    {
+        $product = Product::factory()->create(['stock_quantity' => 5]);
+        $this->post('/cart', ['product_id' => $product->id, 'quantity' => 1])->assertRedirect();
+        $this->get('/cart')->assertOk()->assertSee('Захиалахын өмнө нэвтэрнэ үү');
+        $this->get('/checkout')->assertRedirect('/login');
+        $this->post('/checkout', [])->assertRedirect('/login');
+        $this->get('/login')->assertOk()->assertSee('Захиалга хийхийн тулд нэвтэрнэ үү');
+        User::factory()->create(['phone' => '+97699112233']);
+        $this->post('/login', ['phone' => '99112233', 'password' => '482915'])->assertRedirect('/checkout');
+        $this->get('/checkout')->assertOk();
+        $this->assertSame(1, session('cart.items.'.$product->id), 'The cart survives signing in');
+        $this->assertDatabaseCount('orders', 0);
+    }
+
     public function test_inactive_customer_cannot_sign_in(): void
     {
         User::factory()->create(['phone' => '+97699112233', 'is_active' => false]);
         $this->post('/login', ['phone' => '99112233', 'password' => '482915'])->assertSessionHasErrors('login');
         $this->assertGuest();
-    }
-
-    public function test_customer_changes_password_with_the_current_one(): void
-    {
-        $user = User::factory()->create(['phone' => '+97699112233']);
-        $this->actingAs($user)->get('/account')->assertOk()->assertSee('Нэвтрэх код солих');
-        $this->put('/account/password', ['current_password' => '111222', 'password' => '615273', 'password_confirmation' => '615273'])->assertSessionHasErrors('current_password');
-        $this->put('/account/password', ['current_password' => '482915', 'password' => '615273', 'password_confirmation' => '615273'])->assertRedirect('/account');
-        $this->post('/logout');
-        $this->post('/login', ['phone' => '99112233', 'password' => '482915'])->assertSessionHasErrors('phone');
-        $this->post('/login', ['phone' => '99112233', 'password' => '615273'])->assertRedirect('/account');
-    }
-
-    public function test_google_customer_adds_a_phone_and_password_but_not_a_taken_phone(): void
-    {
-        User::factory()->create(['phone' => '+97688001122']);
-        $google = User::factory()->google()->create();
-        $this->actingAs($google)->get('/account')->assertOk()->assertSee('Утас, кодоор нэвтрэх');
-        $this->put('/account/password', ['phone' => '88001122', 'password' => '615273', 'password_confirmation' => '615273'])->assertSessionHasErrors('phone');
-        $this->assertNull($google->fresh()->password);
-        $this->put('/account/password', ['phone' => '95556677', 'password' => '615273', 'password_confirmation' => '615273'])->assertRedirect('/account');
-        $this->assertSame('+97695556677', $google->fresh()->phone);
-        $this->post('/logout');
-        $this->post('/login', ['phone' => '95556677', 'password' => '615273'])->assertRedirect('/account');
-        $this->assertAuthenticatedAs($google->fresh());
     }
 
     public function test_google_sign_in_creates_then_reuses_the_account(): void

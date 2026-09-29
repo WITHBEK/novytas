@@ -5,12 +5,20 @@ namespace Tests\Feature;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Product;
+use App\Models\User;
 use App\Services\Payments\FakeQPayGateway;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Tests\TestCase;
 
 class GuestPaymentTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // Placing an order requires a signed-in customer.
+        $this->actingAs(User::factory()->create());
+    }
+
     private function pending(): array
     {
         $product = Product::factory()->create(['price' => 10000, 'stock_quantity' => 5]);
@@ -116,7 +124,9 @@ class GuestPaymentTest extends TestCase
     {
         [, $order] = $this->pending();
         $this->get('/orders/'.$order->order_number.'/success')->assertRedirect('/payment/'.$order->order_number);
+        // Another customer, in a different browser, cannot open this order.
         $this->flushSession();
+        $this->actingAs(User::factory()->create());
         $this->get('/payment/'.$order->order_number)->assertNotFound()->assertDontSee('Guest test');
         $this->get('/orders/'.$order->order_number.'/success')->assertNotFound();
         $this->post('/payment/'.$order->order_number.'/fake-success')->assertNotFound();
@@ -225,7 +235,7 @@ class GuestPaymentTest extends TestCase
         $this->getJson($url.'?verify=1')->assertJson(['paid' => true, 'redirect' => url('/orders/'.$order->order_number.'/success')]);
         $this->get('/orders/'.$order->order_number.'/success')->assertOk()->assertSessionMissing('cart.items');
         $this->flushSession();
-        $this->getJson($url)->assertNotFound();
+        $this->actingAs(User::factory()->create())->getJson($url)->assertNotFound();
     }
 
     public function test_status_verification_is_limited_per_order(): void
