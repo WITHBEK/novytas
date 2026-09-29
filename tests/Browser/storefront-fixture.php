@@ -40,11 +40,14 @@ if (($argv[1] ?? 'seed') === 'state') {
 
 foreach ([
     '0001_01_01_000000_create_users_table.php',
+    '2026_09_26_154903_make_users_phone_only.php',
+    '2026_09_26_155005_create_otp_codes_table.php',
     '2026_09_26_170837_create_catalog_tables.php',
     '2026_09_27_115510_extend_product_domain.php',
     '2026_09_27_122044_create_admin_and_order_tables.php',
     '2026_09_27_232034_extend_orders_for_guest_checkout.php',
     '2026_09_29_090000_add_stock_reservation_to_orders.php',
+    '2026_09_29_120000_add_customer_accounts.php',
 ] as $migration) {
     Artisan::call('migrate', ['--path' => 'database/migrations/'.$migration, '--force' => true, '--no-interaction' => true]);
 }

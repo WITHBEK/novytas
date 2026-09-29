@@ -165,7 +165,7 @@ try {
         await viewport(width);
         for (const [label, path] of [["home", "/"], ["catalog", "/products"],
             ["product", "/products/patient-monitor"], ["empty-cart", "/cart"],
-            ["about", "/about"], ["news", "/news"], ["contact", "/contact"]]) {
+            ["about", "/about"], ["news", "/news"], ["contact", "/contact"], ["login", "/login"]]) {
             await go(path);
             await inspect(label, width);
         }

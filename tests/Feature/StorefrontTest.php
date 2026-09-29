@@ -181,7 +181,6 @@ class StorefrontTest extends TestCase
             $this->get($url)->assertOk();
         }
         $this->get('/checkout')->assertRedirect('/cart');
-        $this->get('/login')->assertNotFound();
         $this->post('/auth/request-otp')->assertNotFound();
     }
 

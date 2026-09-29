@@ -9,6 +9,7 @@ use App\PaymentStatus;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -77,6 +78,7 @@ class CheckoutService
                         'subtotal' => $subtotal, 'delivery_fee' => $fee, 'total_amount' => $subtotal + $fee,
                         'payment_status' => PaymentStatus::Pending->value, 'order_status' => OrderStatus::Pending,
                         'checkout_token' => $data['checkout_token'],
+                        'user_id' => Auth::guard('web')->id(),
                         'stock_state' => StockService::RESERVED,
                         'reservation_expires_at' => now()->addMinutes(max(5, (int) config('shop.reservation_minutes', 30))),
                         'guest_token_hash' => hash('sha256', $this->session->get('guest.order_token')),

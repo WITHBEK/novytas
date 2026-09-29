@@ -7,13 +7,14 @@ use App\PaymentStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Order extends Model
 {
     use HasFactory;
 
-    protected $guarded = ['id', 'payment_status', 'paid_at', 'guest_token_hash', 'checkout_token', 'stock_state', 'reservation_expires_at', 'attention_reason'];
+    protected $guarded = ['id', 'user_id', 'payment_status', 'paid_at', 'guest_token_hash', 'checkout_token', 'stock_state', 'reservation_expires_at', 'attention_reason'];
 
     protected $hidden = ['guest_token_hash', 'checkout_token'];
 
@@ -44,6 +45,11 @@ class Order extends Model
     public function setTotalAttribute(int $value): void
     {
         $this->attributes['total_amount'] = $value;
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 
     public function items(): HasMany

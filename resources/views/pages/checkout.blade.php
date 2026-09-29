@@ -10,13 +10,16 @@
             @csrf<input type="hidden" name="checkout_token" value="{{ $checkoutToken }}">
             <h2>Хүргэлтийн мэдээлэл</h2>
             <p class="checkout-help">Бүртгэл үүсгэх шаардлагагүй. Захиалгатай холбоо барих мэдээллээ оруулна уу.</p>
+            @guest('web')
+                <p class="checkout-signin"><x-icon name="user" /><span><a href="{{ route('login', ['next' => 'checkout']) }}">Нэвтэрвэл</a> мэдээлэл тань бөглөгдөж, захиалга бүртгэлд тань хадгалагдана.</span></p>
+            @endguest
             @foreach(['customer_name'=>'Овог нэр', 'phone'=>'Утасны дугаар', 'delivery_address'=>'Хүргэлтийн хаяг', 'note'=>'Нэмэлт тайлбар'] as $field=>$label)
             <div class="checkout-field">
                 <label for="checkout-{{ $field }}">{{ $label }} @if($field!=='note')<span aria-hidden="true">*</span>@endif</label>
                 @if(in_array($field, ['delivery_address','note']))
-                    <textarea id="checkout-{{ $field }}" name="{{ $field }}" rows="4" maxlength="2000" @required($field!=='note') @error($field) aria-invalid="true" aria-describedby="error-{{ $field }}" @enderror @if($field==='delivery_address') autocomplete="street-address" @endif>{{ old($field) }}</textarea>
+                    <textarea id="checkout-{{ $field }}" name="{{ $field }}" rows="4" maxlength="2000" @required($field!=='note') @error($field) aria-invalid="true" aria-describedby="error-{{ $field }}" @enderror @if($field==='delivery_address') autocomplete="street-address" @endif>{{ old($field, $prefill[$field] ?? "") }}</textarea>
                 @else
-                    <input id="checkout-{{ $field }}" name="{{ $field }}" type="{{ $field==='phone'?'tel':'text' }}" value="{{ old($field) }}" maxlength="{{ $field==='phone'?40:150 }}" @if($field==='phone') inputmode="tel" placeholder="9911 2233" @endif autocomplete="{{ $field==='phone'?'tel':'name' }}" required @error($field) aria-invalid="true" aria-describedby="error-{{ $field }}" @enderror>
+                    <input id="checkout-{{ $field }}" name="{{ $field }}" type="{{ $field==='phone'?'tel':'text' }}" value="{{ old($field, $prefill[$field] ?? "") }}" maxlength="{{ $field==='phone'?40:150 }}" @if($field==='phone') inputmode="tel" placeholder="9911 2233" @endif autocomplete="{{ $field==='phone'?'tel':'name' }}" required @error($field) aria-invalid="true" aria-describedby="error-{{ $field }}" @enderror>
                 @endif
                 @error($field)<p class="checkout-error" id="error-{{ $field }}">{{ $message }}</p>@enderror
             </div>

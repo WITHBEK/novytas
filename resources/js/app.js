@@ -163,3 +163,15 @@ if (navSlider) {
     window.addEventListener("resize", () => moveTo(resting(), true));
     document.fonts?.ready.then(() => moveTo(resting(), true));
 }
+
+// "Resend code" stays disabled until the server's cooldown has passed.
+document.querySelectorAll("[data-cooldown]").forEach(button => {
+    let left = Number(button.dataset.cooldown) || 0;
+    const label = button.textContent;
+    const tick = () => {
+        button.disabled = left > 0;
+        button.textContent = left > 0 ? `${label} (${left})` : label;
+        if (left-- > 0) setTimeout(tick, 1000);
+    };
+    tick();
+});

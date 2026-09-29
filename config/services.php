@@ -35,4 +35,17 @@ return [
         ],
     ],
 
+    // Customer sign-in with Google. The button is hidden until both keys are set.
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_REDIRECT_URI', '/auth/google/callback'),
+    ],
+
+    // One-time sign-in codes. "log" writes the code to the application log (development only);
+    // phone sign-in is hidden in production until a real SMS provider driver is configured.
+    'sms' => [
+        'driver' => env('SMS_DRIVER', 'log'),
+    ],
+
 ];
