@@ -4,6 +4,10 @@
 <div class="container confirmation-container">
     <x-breadcrumb :items="['Захиалга'=>null]" />
     <section class="confirmation-heading"><span class="eyebrow">ТӨЛБӨР БАТАЛГААЖЛАА</span><h1>Захиалга амжилттай</h1><p>Захиалгын дугаар: <strong>{{ $order->order_number }}</strong></p>@if($order->attention_reason)<p class="notice" role="status">Таны төлбөр амжилттай орсон. Гэвч захиалгыг биелүүлэхэд нөөцийн асуудал гарсан тул манай ажилтан тантай удахгүй холбогдож, бараа нөхөх эсвэл мөнгийг буцаан олгоно.</p>@endif</section>
+    <section class="delivery-status" aria-labelledby="delivery-title">
+        <div class="delivery-status-head"><h2 id="delivery-title">Хүргэлтийн явц</h2><span class="muted">Сүүлд шинэчлэгдсэн: {{ $order->updated_at->format('Y.m.d H:i') }}</span></div>
+        <x-order-progress :order="$order" />
+    </section>
     <div class="checkout-layout">
         <section class="checkout-form">
             <h2>Хүргэлтийн мэдээлэл</h2><dl class="confirmation-details">

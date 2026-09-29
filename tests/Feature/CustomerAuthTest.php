@@ -141,6 +141,24 @@ class CustomerAuthTest extends TestCase
         $this->get('/checkout')->assertSee('СБД 1-р хороо');
     }
 
+    public function test_customer_sees_delivery_progress_that_follows_the_admin_status(): void
+    {
+        $user = User::factory()->create();
+        $order = Order::factory()->create();
+        $order->forceFill(['user_id' => $user->id, 'payment_status' => 'paid', 'order_status' => 'shipped'])->save();
+        $this->actingAs($user);
+
+        $this->get('/account')->assertOk()->assertSee('Хүргэлтийн явц: Хүргэлтэд гарсан');
+        $page = $this->get('/orders/'.$order->order_number.'/success')->assertOk()->assertSee('Хүргэлтийн явц');
+        $this->assertMatchesRegularExpression('/<li class="current"\s+aria-current="step"\s*>.*?Хүргэлтэд гарсан/su', $page->getContent());
+        $this->assertSame(3, substr_count($page->getContent(), '<li class="done"'));
+
+        $order->forceFill(['order_status' => 'delivered'])->save();
+        $this->get('/orders/'.$order->order_number.'/success')->assertSee('Хүргэлтийн явц: Хүргэгдсэн');
+        $order->forceFill(['order_status' => 'cancelled'])->save();
+        $this->get('/account')->assertSee('Захиалга цуцлагдсан');
+    }
+
     public function test_account_requires_sign_in_and_updates_the_name(): void
     {
         $this->get('/account')->assertRedirect('/login');

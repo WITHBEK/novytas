@@ -16,6 +16,7 @@
                         <div class="account-order-status"><span class="status-badge" data-status="{{ $order->payment_status }}">{{ $status?->label() ?? $order->payment_status }}</span><span>{{ $order->order_status->label() }}</span></div>
                         <x-price :amount="$order->total_amount" />
                         <x-icon name="arrow" />
+                        <x-order-progress :order="$order" compact class="account-order-progress" />
                     </a>
                 @endforeach
             </div>
