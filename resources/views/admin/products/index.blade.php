@@ -1,7 +1,7 @@
 @extends('admin.layouts.app')
 @section('title', 'Бүтээгдэхүүн')
 @section('content')
-<div class="page-heading"><div><h1>Бүтээгдэхүүн</h1><p class="muted">Нийт {{ $products->total() }} бүтээгдэхүүн</p></div><a class="button" href="{{ route('admin.products.create') }}">+ Бүтээгдэхүүн нэмэх</a></div>
+<div class="page-heading page-toolbar"><p class="muted">Нийт {{ $products->total() }} бүтээгдэхүүн</p><a class="button" href="{{ route('admin.products.create') }}">+ Бүтээгдэхүүн нэмэх</a></div>
 <form method="GET" class="panel filters">
 <x-admin.field name="q" label="Хайх" :value="request('q')" placeholder="Нэр, загвар" />
 <x-admin.field name="category" label="Ангилал" type="select"><option value="">Бүгд</option>@foreach($categories as $category)<option value="{{ $category->id }}" @selected(request('category') == $category->id)>{{ $category->name }}</option>@endforeach</x-admin.field>

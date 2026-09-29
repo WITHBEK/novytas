@@ -1,7 +1,7 @@
 @extends('admin.layouts.app')
 @section('title', $brand->exists ? 'Брэнд засах' : 'Брэнд нэмэх')
+@section('back', route('admin.brands.index'))
 @section('content')
-<h1>@yield('title')</h1>
 <form method="POST" enctype="multipart/form-data" action="{{ $brand->exists ? route('admin.brands.update', $brand->id) : route('admin.brands.store') }}" class="panel stack">
 @csrf @if($brand->exists) @method('PUT') @endif
 <div class="form-grid">

@@ -1,7 +1,7 @@
 @extends('admin.layouts.app')
 @section('title', $product->exists ? 'Бүтээгдэхүүн засах' : 'Бүтээгдэхүүн нэмэх')
+@section('back', route('admin.products.index'))
 @section('content')
-<div class="page-heading"><h1>@yield('title')</h1><a href="{{ route('admin.products.index') }}">← Жагсаалт</a></div>
 <form method="POST" enctype="multipart/form-data" action="{{ $product->exists ? route('admin.products.update', $product->id) : route('admin.products.store') }}" class="editor-grid">
 @csrf @if($product->exists) @method('PUT') @endif
 <div class="editor-main">

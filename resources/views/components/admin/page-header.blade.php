@@ -1,2 +1,5 @@
-@props(['title', 'subtitle' => null])
-<div class="page-heading"><div><h1>{{ $title }}</h1>@if($subtitle)<p class="muted">{{ $subtitle }}</p>@endif</div>{{ $slot }}</div>
+@props(['title' => null, 'subtitle' => null])
+{{-- The title is shown in the top bar; this row keeps only the summary line and page actions. --}}
+@if($subtitle || $slot->isNotEmpty())
+<div class="page-heading page-toolbar">@if($subtitle)<p class="muted">{{ $subtitle }}</p>@else<span></span>@endif{{ $slot }}</div>
+@endif

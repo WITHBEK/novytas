@@ -1,7 +1,7 @@
 @extends('admin.layouts.app')
 @section('title', 'Захиалга '.$order->order_number)
+@section('back', route('admin.orders.index'))
 @section('content')
-<x-admin.page-header :title="'Захиалга '.$order->order_number"><a class="button secondary" href="{{ route('admin.orders.index') }}">← Захиалгууд</a></x-admin.page-header>
 <div class="order-header-meta"><span class="muted">{{ $order->created_at->format('Y.m.d H:i') }}</span><span>Төлбөр: <x-admin.status :value="$order->payment_status" /></span><span>Захиалга: <x-admin.status :value="$order->order_status" /></span></div>
 @if($order->attentionLabel())<div class="notice error attention-notice" role="alert"><x-admin.icon name="alert" /><span><strong>Анхаарал шаардлагатай.</strong> {{ $order->attentionLabel() }}</span></div>@endif
 <div class="order-detail-grid">

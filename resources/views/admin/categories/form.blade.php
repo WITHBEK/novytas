@@ -1,7 +1,7 @@
 @extends('admin.layouts.app')
 @section('title', $category->exists ? 'Ангилал засах' : 'Ангилал нэмэх')
+@section('back', route('admin.categories.index'))
 @section('content')
-<h1>@yield('title')</h1>
 <form method="POST" enctype="multipart/form-data" action="{{ $category->exists ? route('admin.categories.update', $category->id) : route('admin.categories.store') }}" class="panel stack">
 @csrf @if($category->exists) @method('PUT') @endif
 <div class="form-grid">
