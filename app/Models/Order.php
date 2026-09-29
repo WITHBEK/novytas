@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\OrderStatus;
+use App\PaymentStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -12,13 +13,27 @@ class Order extends Model
 {
     use HasFactory;
 
-    protected $guarded = ['id', 'payment_status', 'paid_at', 'guest_token_hash', 'checkout_token'];
+    protected $guarded = ['id', 'payment_status', 'paid_at', 'guest_token_hash', 'checkout_token', 'stock_state', 'reservation_expires_at', 'attention_reason'];
 
     protected $hidden = ['guest_token_hash', 'checkout_token'];
 
     protected function casts(): array
     {
-        return ['order_status' => OrderStatus::class, 'subtotal' => 'integer', 'delivery_fee' => 'integer', 'total_amount' => 'integer', 'paid_at' => 'datetime'];
+        return ['order_status' => OrderStatus::class, 'subtotal' => 'integer', 'delivery_fee' => 'integer', 'total_amount' => 'integer', 'paid_at' => 'datetime', 'reservation_expires_at' => 'datetime'];
+    }
+
+    public function isPaid(): bool
+    {
+        return $this->payment_status === PaymentStatus::Paid->value;
+    }
+
+    public function attentionLabel(): ?string
+    {
+        return match ($this->attention_reason) {
+            'stock_shortage' => 'Төлбөр орсон ч нөөц дутуу. Нөөц нэмэх эсвэл мөнгийг буцаах шаардлагатай.',
+            'paid_after_cancel' => 'Цуцлагдсан захиалгад төлбөр орсон. Мөнгийг буцаах шаардлагатай.',
+            default => null,
+        };
     }
 
     public function getTotalAttribute(): int

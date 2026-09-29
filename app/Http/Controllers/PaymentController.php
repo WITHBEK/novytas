@@ -15,7 +15,7 @@ class PaymentController extends Controller
 {
     public function show(Order $order): View|RedirectResponse
     {
-        if ($order->payment_status === 'paid') {
+        if ($order->isPaid()) {
             return to_route('orders.success', $order->order_number);
         }
 
@@ -58,7 +58,7 @@ class PaymentController extends Controller
 
     private function result(Order $order, CartService $cart): RedirectResponse
     {
-        if ($order->payment_status === 'paid') {
+        if ($order->isPaid()) {
             $cart->clearForOrder($order);
 
             return to_route('orders.success', $order->order_number);

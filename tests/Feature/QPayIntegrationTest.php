@@ -236,7 +236,7 @@ class QPayIntegrationTest extends TestCase
         $this->assertNull($order->fresh()->paid_at);
     }
 
-    public function test_insufficient_stock_never_partially_finalizes(): void
+    public function test_insufficient_stock_never_partially_finalizes_and_flags_paid_order(): void
     {
         $this->fakeProvider();
         [$order, $product] = $this->order();
@@ -244,9 +244,12 @@ class QPayIntegrationTest extends TestCase
         $product->update(['stock_quantity' => 1]);
         $this->postJson($this->callbackUrl($order))->assertOk();
         $this->postJson($this->callbackUrl($order))->assertOk();
-        $this->assertSame('stock_unavailable', Payment::sole()->metadata['failure_reason']);
+        // Money was verified, so it is recorded as paid; staff must restock or refund.
+        $this->assertSame('paid', Payment::sole()->status);
+        $this->assertSame('stock_shortage', $order->fresh()->attention_reason);
+        $this->assertSame('pending', $order->fresh()->order_status->value);
         $this->assertSame(1, $product->fresh()->stock_quantity);
-        $this->assertNull($order->fresh()->paid_at);
+        $this->assertNotNull($order->fresh()->paid_at);
     }
 
     public function test_checkout_ignores_frontend_prices_and_payment_page_is_private(): void

@@ -6,7 +6,6 @@ use App\Contracts\PaymentGateway;
 use App\Exceptions\PaymentUnavailableException;
 use App\Models\Order;
 use App\Models\Payment;
-use App\Models\Product;
 use App\OrderStatus;
 use App\PaymentStatus;
 use Illuminate\Support\Facades\DB;
@@ -15,13 +14,14 @@ use Illuminate\Validation\ValidationException;
 
 class PaymentService
 {
-    public function __construct(private PaymentGateway $gateway) {}
+    public function __construct(private PaymentGateway $gateway, private StockService $stock) {}
 
     public function invoice(Order $order): Payment
     {
         [$payment, $create] = DB::transaction(function () use ($order) {
             $locked = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
-            if ($locked->order_status === OrderStatus::Cancelled || in_array($locked->payment_status, ['cancelled', 'refunded'], true)) {
+            if ($locked->order_status === OrderStatus::Cancelled || in_array($locked->payment_status, [PaymentStatus::Cancelled->value, PaymentStatus::Refunded->value, PaymentStatus::Expired->value], true)
+                || $locked->stock_state === StockService::RELEASED) {
                 throw ValidationException::withMessages(['payment' => 'Энэ захиалгад төлбөр үүсгэх боломжгүй.']);
             }
             $latest = $locked->payments()->latest('id')->first();
@@ -91,17 +91,19 @@ class PaymentService
             if ($payment->status !== PaymentStatus::Pending->value) {
                 return [$locked, null];
             }
-            if ($locked->order_status === OrderStatus::Cancelled) {
-                return $this->fail($locked, $payment, 'order_cancelled', 'Захиалга цуцлагдсан байна.', PaymentStatus::Cancelled);
-            }
             if ($payment->provider !== $this->gateway->provider()) {
                 return $this->fail($locked, $payment, 'provider_mismatch', 'Төлбөрийн үйлчилгээ тохирохгүй байна.');
             }
+            // Ask the provider even for cancelled orders: a customer can still pay an open invoice,
+            // and money that was really received must never be recorded as failed.
             $receipt = $this->gateway->checkPayment($locked, $payment);
             $status = PaymentStatus::tryFrom($receipt['status']);
             $payment->forceFill(['provider_response' => [...($payment->provider_response ?? []), 'verification' => $receipt]])->save();
+            $cancelled = $locked->order_status === OrderStatus::Cancelled;
             if ($status === PaymentStatus::Pending) {
-                return [$locked, null];
+                return $cancelled
+                    ? $this->fail($locked, $payment, 'order_cancelled', 'Захиалга цуцлагдсан байна.', PaymentStatus::Cancelled)
+                    : [$locked, null];
             }
             if ($status !== PaymentStatus::Paid) {
                 return $this->fail($locked, $payment, 'provider_failed', 'Төлбөр амжилтгүй. Дахин оролдоно уу.',
@@ -112,27 +114,28 @@ class PaymentService
                 || $receipt['currency'] !== 'MNT' || ! is_string($receipt['payment_id']) || $receipt['payment_id'] === '') {
                 return $this->fail($locked, $payment, 'verification_mismatch', 'Төлбөрийн мэдээлэл захиалгатай тохирохгүй байна.');
             }
-            $items = $locked->items()->get();
-            $quantities = $items->groupBy('product_id')->map(fn ($rows) => $rows->sum('quantity'));
-            $products = Product::published()->whereIn('id', $quantities->keys())->orderBy('id')->lockForUpdate()->get()->keyBy('id');
-            if ($items->isEmpty()) {
+            if (! $locked->items()->exists()) {
                 return $this->fail($locked, $payment, 'empty_order', 'Захиалгын мэдээлэл хүчингүй байна.');
             }
-            foreach ($quantities as $id => $quantity) {
-                if (! $id || ! $products->has($id) || $quantity < 1 || $products[$id]->stock_quantity < $quantity) {
-                    return $this->fail($locked, $payment, 'stock_unavailable', 'Бүтээгдэхүүний нөөц хүрэлцэхгүй байна. Дахин төлбөр хийхгүйгээр үйлчилгээний ажилтантай холбогдоно уу.');
-                }
+            $attention = null;
+            if ($cancelled) {
+                $attention = 'paid_after_cancel';
+            } elseif ($locked->stock_state === StockService::RESERVED) {
+                $locked->stock_state = StockService::COMMITTED;
+            } elseif (! $this->stock->take($locked)) {
+                // Legacy order or expired reservation that can no longer be filled.
+                $attention = 'stock_shortage';
             }
-            foreach ($quantities as $id => $quantity) {
-                $products[$id]->decrement('stock_quantity', $quantity);
+            if ($attention) {
+                Log::warning('Paid order requires staff attention', ['order_number' => $locked->order_number, 'reason' => $attention]);
             }
             $now = now();
             $payment->forceFill([
                 'payment_id' => $receipt['payment_id'], 'status' => PaymentStatus::Paid->value,
                 'paid_at' => $now, 'verified_at' => $now,
             ])->save();
-            $locked->forceFill(['payment_status' => PaymentStatus::Paid->value, 'paid_at' => $now,
-                'order_status' => $locked->order_status === OrderStatus::Pending ? OrderStatus::Confirmed : $locked->order_status,
+            $locked->forceFill(['payment_status' => PaymentStatus::Paid->value, 'paid_at' => $now, 'attention_reason' => $attention,
+                'order_status' => ! $attention && $locked->order_status === OrderStatus::Pending ? OrderStatus::Confirmed : $locked->order_status,
             ])->save();
 
             return [$locked, null];
@@ -142,6 +145,52 @@ class PaymentService
         }
 
         return $result;
+    }
+
+    /**
+     * Cancels an unpaid order whose stock hold ran out and returns its units.
+     * Returns false when the order was paid meanwhile or the provider could not be reached (retry later).
+     */
+    public function expire(Order $order): bool
+    {
+        try {
+            $order = $this->verifyAndFinalize($order);
+        } catch (ValidationException) {
+            $order = $order->fresh();
+        } catch (PaymentUnavailableException) {
+            return false;
+        }
+        if ($order->isPaid() || $order->stock_state !== StockService::RESERVED) {
+            return false;
+        }
+        $payment = $order->payments()->latest('id')->first();
+        if ($payment?->status === 'creating') {
+            return false;
+        }
+        if ($payment?->status === PaymentStatus::Pending->value && $payment->invoice_id && $payment->provider === $this->gateway->provider()) {
+            try {
+                // Close the invoice first so the customer cannot pay after the units are released.
+                $this->gateway->cancelInvoice($payment);
+            } catch (PaymentUnavailableException) {
+                return false;
+            }
+        }
+
+        return DB::transaction(function () use ($order) {
+            $locked = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+            if ($locked->isPaid() || $locked->stock_state !== StockService::RESERVED) {
+                return false;
+            }
+            $payment = $locked->payments()->latest('id')->lockForUpdate()->first();
+            if ($payment && in_array($payment->status, [PaymentStatus::Pending->value, PaymentStatus::Failed->value], true)) {
+                $payment->forceFill(['status' => PaymentStatus::Expired->value,
+                    'metadata' => [...($payment->metadata ?? []), 'failure_reason' => 'reservation_expired']])->save();
+            }
+            $this->stock->release($locked);
+            $locked->forceFill(['payment_status' => PaymentStatus::Expired->value, 'order_status' => OrderStatus::Cancelled])->save();
+
+            return true;
+        }, 3);
     }
 
     /** Persist failure inside the transaction; report it only after the transaction commits. */

@@ -10,7 +10,7 @@ class OrderController extends Controller
 {
     public function success(Order $order): View|RedirectResponse
     {
-        if ($order->payment_status !== 'paid') {
+        if (! $order->isPaid()) {
             return to_route('payment.show', $order->order_number);
         }
 

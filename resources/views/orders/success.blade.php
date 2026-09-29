@@ -3,7 +3,7 @@
 @section('content')
 <div class="container confirmation-container">
     <x-breadcrumb :items="['Захиалга'=>null]" />
-    <section class="confirmation-heading"><span class="eyebrow">ТӨЛБӨР БАТАЛГААЖЛАА</span><h1>Захиалга амжилттай</h1><p>Захиалгын дугаар: <strong>{{ $order->order_number }}</strong></p></section>
+    <section class="confirmation-heading"><span class="eyebrow">ТӨЛБӨР БАТАЛГААЖЛАА</span><h1>Захиалга амжилттай</h1><p>Захиалгын дугаар: <strong>{{ $order->order_number }}</strong></p>@if($order->attention_reason)<p class="notice" role="status">Таны төлбөр амжилттай орсон. Гэвч захиалгыг биелүүлэхэд нөөцийн асуудал гарсан тул манай ажилтан тантай удахгүй холбогдож, бараа нөхөх эсвэл мөнгийг буцаан олгоно.</p>@endif</section>
     <div class="checkout-layout">
         <section class="checkout-form">
             <h2>Хүргэлтийн мэдээлэл</h2><dl class="confirmation-details">

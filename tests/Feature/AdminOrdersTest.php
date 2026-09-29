@@ -30,6 +30,27 @@ class AdminOrdersTest extends TestCase
         $this->get('/admin/payments')->assertOk()->assertSee($order->order_number)->assertDontSee('TOP-SECRET-TOKEN');
     }
 
+    public function test_cancelling_returns_held_stock_once(): void
+    {
+        $product = Product::factory()->create(['stock_quantity' => 3]);
+        $order = Order::factory()->create();
+        $order->forceFill(['stock_state' => 'reserved'])->save();
+        OrderItem::factory()->create(['order_id' => $order->id, 'product_id' => $product->id, 'quantity' => 2]);
+        $this->patch('/admin/orders/'.$order->id.'/status', ['order_status' => 'cancelled', 'expected_status' => 'pending'])->assertSessionHasNoErrors();
+        $this->assertSame(5, $product->fresh()->stock_quantity);
+        $this->assertSame('released', $order->fresh()->stock_state);
+    }
+
+    public function test_paid_orders_needing_attention_are_surfaced(): void
+    {
+        $order = Order::factory()->create();
+        $order->forceFill(['payment_status' => 'paid', 'attention_reason' => 'stock_shortage'])->save();
+        Order::factory()->create(['customer_name' => 'Энгийн захиалга']);
+        $this->get('/admin')->assertOk()->assertSee('1 захиалга анхаарал шаардаж байна.');
+        $this->get('/admin/orders?attention=1')->assertOk()->assertSee($order->order_number)->assertDontSee('Энгийн захиалга');
+        $this->get('/admin/orders/'.$order->id)->assertOk()->assertSee('Нөөц нэмэх эсвэл мөнгийг буцаах');
+    }
+
     public function test_allowed_transitions_and_stale_updates(): void
     {
         $order = Order::factory()->create();

@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Models\Order;
 use App\Models\Product;
+use App\OrderStatus;
+use App\PaymentStatus;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Arr;
@@ -25,6 +27,11 @@ class CheckoutService
         }
 
         return $this->session->get('checkout.token');
+    }
+
+    public function forgetToken(): void
+    {
+        $this->session->forget('checkout.token');
     }
 
     public function existing(string $token): ?Order
@@ -68,11 +75,17 @@ class CheckoutService
                         ...Arr::only($data, ['customer_name', 'phone', 'delivery_address', 'note']),
                         'order_number' => 'NV-'.now()->format('Ymd').'-'.Str::upper(Str::random(10)),
                         'subtotal' => $subtotal, 'delivery_fee' => $fee, 'total_amount' => $subtotal + $fee,
-                        'payment_status' => 'pending', 'order_status' => 'pending',
+                        'payment_status' => PaymentStatus::Pending->value, 'order_status' => OrderStatus::Pending,
                         'checkout_token' => $data['checkout_token'],
+                        'stock_state' => StockService::RESERVED,
+                        'reservation_expires_at' => now()->addMinutes(max(5, (int) config('shop.reservation_minutes', 30))),
                         'guest_token_hash' => hash('sha256', $this->session->get('guest.order_token')),
                     ])->save();
                     $order->items()->createMany($items);
+                    // Hold the units while the customer pays so two buyers cannot pay for the last one.
+                    foreach ($items as $item) {
+                        $products[$item['product_id']]->decrement('stock_quantity', $item['quantity']);
+                    }
 
                     return $order;
                 }, 3);

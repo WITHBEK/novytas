@@ -45,7 +45,10 @@ class GuestCheckoutTest extends TestCase
         $this->assertSame(255000, $payment->amount);
         $this->assertStringStartsWith('FAKE-NV-', $payment->invoice_id);
         $this->assertSame('pending', $payment->status);
-        $this->assertSame(8, $product->fresh()->stock_quantity);
+        // Checkout holds the units until payment or expiry.
+        $this->assertSame(6, $product->fresh()->stock_quantity);
+        $this->assertSame('reserved', $order->fresh()->stock_state);
+        $this->assertTrue($order->fresh()->reservation_expires_at->isFuture());
         $this->assertSame(2, session('cart.items.'.$product->id));
         $product->update(['price' => 999]);
         $this->assertSame(125000, $item->fresh()->unit_price);

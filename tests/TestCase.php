@@ -29,5 +29,9 @@ abstract class TestCase extends BaseTestCase
             '--path' => 'database/migrations/2026_09_27_232034_extend_orders_for_guest_checkout.php',
             '--force' => true,
         ])->assertSuccessful();
+        $this->artisan('migrate', [
+            '--path' => 'database/migrations/2026_09_29_090000_add_stock_reservation_to_orders.php',
+            '--force' => true,
+        ])->assertSuccessful();
     }
 }

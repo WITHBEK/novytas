@@ -12,7 +12,8 @@
 <form class="panel filters" method="GET">
 <x-admin.field name="q" label="Дугаар / нэр / утас" :value="request('q')" />
 <x-admin.field name="order_status" label="Захиалгын төлөв" type="select"><option value="">Бүгд</option>@foreach(\App\OrderStatus::cases() as $status)<option value="{{ $status->value }}" @selected(request('order_status')===$status->value)>{{ $status->label() }}</option>@endforeach</x-admin.field>
-<x-admin.field name="payment_status" label="Төлбөрийн төлөв" type="select"><option value="">Бүгд</option>@foreach(['pending','paid','failed','expired','refunded'] as $status)<option @selected(request('payment_status')===$status)>{{ $status }}</option>@endforeach</x-admin.field>
+<x-admin.field name="payment_status" label="Төлбөрийн төлөв" type="select"><option value="">Бүгд</option>@foreach(\App\PaymentStatus::cases() as $status)<option value="{{ $status->value }}" @selected(request('payment_status')===$status->value)>{{ $status->label() }}</option>@endforeach</x-admin.field>
+<x-admin.field name="attention" label="Анхаарах" type="select"><option value="">Бүгд</option><option value="1" @selected(request('attention')==='1')>Зөвхөн анхаарах</option></x-admin.field>
 <x-admin.field name="date_from" label="Эхлэх огноо" type="date" :value="request('date_from')" />
 <x-admin.field name="date_to" label="Дуусах огноо" type="date" :value="request('date_to')" />
 <button>Шүүх</button><a href="{{ route('admin.orders.index') }}">Цэвэрлэх</a>

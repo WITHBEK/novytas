@@ -109,7 +109,7 @@ class CartService
 
     public function clearForOrder(Order $order): void
     {
-        if ($order->payment_status === 'paid' && $this->session->get('checkout.token') === $order->checkout_token) {
+        if ($order->isPaid() && $this->session->get('checkout.token') === $order->checkout_token) {
             $this->clear();
         }
     }

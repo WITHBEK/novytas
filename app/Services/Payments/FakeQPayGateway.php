@@ -68,7 +68,7 @@ class FakeQPayGateway implements PaymentGateway
         $this->ensureEnabled();
         DB::transaction(function () use ($order) {
             $locked = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
-            if ($locked->payment_status === 'paid') {
+            if ($locked->isPaid()) {
                 return;
             }
             $payment = $locked->payments()->latest('id')->lockForUpdate()->firstOrFail();

@@ -13,7 +13,7 @@
     <meta property="og:description" content="@yield('description', 'NOVYTAS бүтээгдэхүүний каталог')">
     <meta property="og:url" content="@yield('canonical', url()->current())">
     @hasSection('og_image')<meta property="og:image" content="@yield('og_image')">@endif
-    <link rel="icon" href="{{ asset('images/novytas%20transparent%202400.png') }}" type="image/png">
+    <link rel="icon" href="{{ asset('images/favicon-64.png') }}" type="image/png">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>

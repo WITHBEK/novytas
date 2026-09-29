@@ -3,6 +3,7 @@
 @section('content')
 <x-admin.page-header :title="'Захиалга '.$order->order_number"><a class="button secondary" href="{{ route('admin.orders.index') }}">← Захиалгууд</a></x-admin.page-header>
 <div class="order-header-meta"><span class="muted">{{ $order->created_at->format('Y.m.d H:i') }}</span><span>Төлбөр: <x-admin.status :value="$order->payment_status" /></span><span>Захиалга: <x-admin.status :value="$order->order_status" /></span></div>
+@if($order->attentionLabel())<div class="notice error attention-notice" role="alert"><x-admin.icon name="alert" /><span><strong>Анхаарал шаардлагатай.</strong> {{ $order->attentionLabel() }}</span></div>@endif
 <div class="order-detail-grid">
 <div class="order-main"><section class="panel"><h2>Захиалгын бүтээгдэхүүн</h2><div class="table-wrap"><table><thead><tr><th>Нэр</th><th>SKU</th><th>Нэгж үнэ</th><th>Тоо</th><th>Дүн</th></tr></thead><tbody>
 @foreach($order->items as $item)<tr><td>{{ $item->product_name }}</td><td>{{ $item->sku }}</td><td>{{ number_format($item->unit_price) }} ₮</td><td>{{ $item->quantity }}</td><td>{{ number_format($item->subtotal) }} ₮</td></tr>@endforeach

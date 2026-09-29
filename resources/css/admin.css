@@ -362,3 +362,8 @@ tbody tr:hover { background: var(--color-primary-soft); }
 
 .order-header-meta { margin: -10px 0 24px; } .image-card.primary-image { border-color: var(--color-primary); } .image-card:not(.primary-image) { border-color: var(--color-border); }
 @media (max-width: 600px) { .image-card.primary-image { grid-column: auto; } }
+
+/* Paid-but-unfulfillable orders */
+.attention-notice { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 20px; text-decoration: none; }
+.attention-notice .icon { flex: 0 0 auto; width: 20px; height: 20px; margin-top: 1px; }
+a.attention-notice:hover { filter: brightness(0.97); }

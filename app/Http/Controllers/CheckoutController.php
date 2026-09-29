@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Exceptions\PaymentUnavailableException;
 use App\Http\Requests\CheckoutRequest;
+use App\OrderStatus;
 use App\Services\CartService;
 use App\Services\CheckoutService;
 use App\Services\PaymentService;
@@ -19,8 +20,14 @@ class CheckoutController extends Controller
             return to_route('cart.index');
         }
         $token = $checkout->token();
-        if ($order = $checkout->existing($token)) {
-            return to_route($order->payment_status === 'paid' ? 'orders.success' : 'payment.show', $order->order_number);
+        $order = $checkout->existing($token);
+        if ($order?->order_status === OrderStatus::Cancelled && ! $order->isPaid()) {
+            // The previous attempt expired; let the customer start a fresh order from the same cart.
+            $checkout->forgetToken();
+            [$token, $order] = [$checkout->token(), null];
+        }
+        if ($order) {
+            return to_route($order->isPaid() ? 'orders.success' : 'payment.show', $order->order_number);
         }
 
         return view('pages.checkout', ['cart' => $summary, 'checkoutToken' => $token]);
@@ -29,7 +36,7 @@ class CheckoutController extends Controller
     public function store(CheckoutRequest $request, CheckoutService $checkout, PaymentService $payments, CartService $cart): RedirectResponse
     {
         $order = $checkout->create($request->validated());
-        if ($order->payment_status === 'paid') {
+        if ($order->isPaid()) {
             $cart->clearForOrder($order);
 
             return to_route('orders.success', $order->order_number);

@@ -2,6 +2,7 @@
 @section('title', 'Хяналтын самбар')
 @section('content')
 <x-admin.page-header :title="'Сайн байна уу, '.auth('admin')->user()->name" subtitle="NOVYTAS-ийн өнөөдрийн үйл ажиллагааны тойм."><span class="date-chip"><x-admin.icon name="clock" />{{ now()->format('Y.m.d') }}</span></x-admin.page-header>
+@if($attentionOrders)<a class="notice error attention-notice" role="alert" href="{{ route('admin.orders.index', ['attention' => 1]) }}"><x-admin.icon name="alert" /><span><strong>{{ $attentionOrders }} захиалга анхаарал шаардаж байна.</strong> Төлбөр орсон ч биелүүлэх боломжгүй (нөөц дутуу эсвэл цуцлагдсан). Нөөц нэмэх эсвэл мөнгийг буцаана уу.</span></a>@endif
 <div class="kpi-strip stats-grid">
     <x-admin.stat label="Өнөөдрийн борлуулалт" :value="number_format($todayRevenue).' ₮'" icon="payments" hint="Баталгаажсан төлбөр" />
     <x-admin.stat label="Өнөөдрийн захиалга" :value="number_format($todayOrders)" icon="orders" hint="Өнөөдөр үүссэн" />

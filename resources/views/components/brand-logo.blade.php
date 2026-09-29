@@ -2,8 +2,11 @@
 
 <a class="wordmark" href="{{ route('home') }}" aria-label="NOVYTAS нүүр хуудас">
     <span class="brand-emblem" aria-hidden="true">
-        <img src="{{ asset('images/novytas%20'.($variant === 'white' ? 'white' : 'transparent').'%202400.png') }}"
-            alt="" width="2400" height="2400" decoding="async">
+        <picture>
+            <source srcset="{{ asset('images/novytas-'.($variant === 'white' ? 'white' : 'transparent').'-256.webp') }}" type="image/webp">
+            <img src="{{ asset('images/novytas-'.($variant === 'white' ? 'white' : 'transparent').'-256.png') }}"
+                alt="" width="256" height="256" decoding="async">
+        </picture>
     </span>
     <span>NOVYTAS</span>
 </a>

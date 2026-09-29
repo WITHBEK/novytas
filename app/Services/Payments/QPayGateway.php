@@ -70,7 +70,10 @@ class QPayGateway implements PaymentGateway
 
     public function callbackReference(Order $order): string
     {
-        return hash_hmac('sha256', 'qpay-callback:'.$order->order_number, (string) config('app.key'));
+        // A dedicated secret lets APP_KEY rotate without breaking callbacks for open invoices.
+        $secret = (string) (config('payments.qpay.callback_secret') ?: config('app.key'));
+
+        return hash_hmac('sha256', 'qpay-callback:'.$order->order_number, $secret);
     }
 
     public function checkPayment(Order $order, Payment $payment): array

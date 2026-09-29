@@ -17,6 +17,10 @@ class OrderController extends Controller
     {
         $query = $request->filterQuery(Order::query(), ['order_number', 'customer_name', 'phone'], ['order_status' => 'order_status', 'payment_status' => 'payment_status']);
 
+        if ($request->validated('attention')) {
+            $query->whereNotNull('attention_reason');
+        }
+
         return view('admin.orders.index', [
             'orders' => $query->latest('id')->paginate(20)->withQueryString(),
             'statusCounts' => Order::selectRaw('order_status, COUNT(*) AS aggregate')->groupBy('order_status')->pluck('aggregate', 'order_status'),
