@@ -190,7 +190,7 @@ class StorefrontTest extends TestCase
             ->assertSee('Хүүхдийн эрхийн тухай конвенц')->assertSee('"@type":"Organization"', false);
         $this->get('/contact')->assertOk()->assertSee('+976 99034752')->assertSee('tel:+97672225222', false)
             ->assertSee('Novytas8383@gmail.com')->assertSee('Ц. Номин-Эрдэнэ')
-            ->assertSee('https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=Novytas8383%40gmail.com', false)
+            ->assertSee('https://mail.google.com/mail/?extsrc=mailto&amp;url=mailto%3ANovytas8383%40gmail.com', false)
             ->assertDontSee('mailto:', false);
         $this->get('/')->assertOk()->assertSee('+976 99034752');
     }

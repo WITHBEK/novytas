@@ -25,6 +25,7 @@ document.querySelectorAll("form[data-confirm]").forEach(form => {
         event.preventDefault();
         pendingForm = form;
         dialog.querySelector("[data-confirm-text]").textContent = form.dataset.confirm;
+        dialog.querySelector("[data-confirm-delete]").textContent = form.dataset.confirmLabel || "Устгах";
         dialog.showModal();
     });
 });

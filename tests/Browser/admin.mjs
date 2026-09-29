@@ -197,7 +197,7 @@ try {
         for (const path of ["/admin", "/admin/products", "/admin/products/create",
             "/admin/products/"+ids.product+"/edit", "/admin/categories", "/admin/categories/create",
             "/admin/categories/"+ids.category+"/edit", "/admin/brands", "/admin/brands/create",
-            "/admin/brands/"+ids.brand+"/edit", "/admin/orders", "/admin/orders/"+ids.order, "/admin/payments"]) {
+            "/admin/brands/"+ids.brand+"/edit", "/admin/orders", "/admin/orders/"+ids.order, "/admin/payments", "/admin/customers"]) {
             await go(path);
             const result = await evaluate('({scroll:document.documentElement.scrollWidth,broken:[...document.images].filter(i=>!i.hidden&&i.complete&&i.naturalWidth===0).length})');
             assert(result.scroll <= width, JSON.stringify({width,path,...result}));
@@ -205,7 +205,7 @@ try {
             assert.equal(await evaluate('document.body.textContent.includes("@include(")'),false, 'Uncompiled Blade include: '+path);
             assert.equal(await evaluate('document.body.textContent.includes("MUST-NOT-RENDER")'),false);
             checked.push({width,path});
-            const shotName = {"/admin": "dashboard", "/admin/products": "products", ["/admin/products/"+ids.product+"/edit"]: "product-edit"}[path];
+            const shotName = {"/admin": "dashboard", "/admin/products": "products", "/admin/customers": "customers", ["/admin/products/"+ids.product+"/edit"]: "product-edit"}[path];
             if (shotName && (path === "/admin" || [375,1440].includes(width))) {
                 const shot = await call("Page.captureScreenshot",{format:"png",captureBeyondViewport:true});
                 await writeFile(join(output,shotName+"-"+width+".png"),Buffer.from(shot.data,"base64"));

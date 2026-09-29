@@ -25,6 +25,7 @@ class ListRequest extends FormRequest
             'order_status' => ['nullable', Rule::enum(OrderStatus::class)],
             'payment_status' => ['nullable', Rule::in(['pending', 'paid', 'failed', 'cancelled', 'expired', 'refunded'])],
             'attention' => ['nullable', Rule::in(['1'])],
+            'method' => ['nullable', Rule::in(['phone', 'google'])],
             'status' => ['nullable', Rule::in(['creating', 'pending', 'paid', 'failed', 'cancelled', 'expired', 'refunded'])],
             'provider' => ['nullable', 'string', 'max:60', 'regex:/^[a-zA-Z0-9_-]+$/'],
             'date_from' => ['nullable', 'date_format:Y-m-d'],

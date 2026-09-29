@@ -18,6 +18,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('orders', [Admin\OrderController::class, 'index'])->name('orders.index');
         Route::get('orders/{order}', [Admin\OrderController::class, 'show'])->name('orders.show');
         Route::patch('orders/{order}/status', [Admin\OrderController::class, 'update'])->name('orders.status');
+        Route::get('customers', [Admin\CustomerController::class, 'index'])->name('customers.index');
+        Route::get('customers/{customer}', [Admin\CustomerController::class, 'show'])->whereNumber('customer')->name('customers.show');
+        Route::patch('customers/{customer}/status', [Admin\CustomerController::class, 'update'])->whereNumber('customer')->name('customers.status');
         Route::get('payments', [Admin\PaymentController::class, 'index'])->name('payments.index');
     });
 });

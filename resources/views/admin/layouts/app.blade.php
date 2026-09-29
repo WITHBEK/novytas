@@ -14,7 +14,7 @@
     <aside class="sidebar" id="admin-sidebar" aria-label="NOVYTAS удирдлага">
         <a class="admin-brand" href="{{ route('admin.dashboard') }}" aria-label="NOVYTAS хяналтын самбар" title="NOVYTAS">N<span class="sidebar-label">NOVYTAS</span></a>
         <nav aria-label="Админ цэс">
-            @foreach (['dashboard' => ['Хяналтын самбар', 'dashboard'], 'products.index' => ['Бүтээгдэхүүн', 'box'], 'categories.index' => ['Ангилал', 'categories'], 'brands.index' => ['Брэнд', 'brands'], 'orders.index' => ['Захиалга', 'orders'], 'payments.index' => ['Төлбөр', 'payments']] as $route => [$label, $icon])
+            @foreach (['dashboard' => ['Хяналтын самбар', 'dashboard'], 'products.index' => ['Бүтээгдэхүүн', 'box'], 'categories.index' => ['Ангилал', 'categories'], 'brands.index' => ['Брэнд', 'brands'], 'orders.index' => ['Захиалга', 'orders'], 'customers.index' => ['Хэрэглэгчид', 'users'], 'payments.index' => ['Төлбөр', 'payments']] as $route => [$label, $icon])
                 <a href="{{ route('admin.'.$route) }}" title="{{ $label }}" aria-label="{{ $label }}" @class(['active' => request()->routeIs('admin.'.explode('.', $route)[0].'*')]) @if(request()->routeIs('admin.'.explode('.', $route)[0].'*')) aria-current="page" @endif><x-admin.icon :name="$icon" /><span class="sidebar-label">{{ $label }}</span><span class="nav-tooltip" aria-hidden="true">{{ $label }}</span></a>
             @endforeach
         </nav>

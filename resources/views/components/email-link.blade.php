@@ -1,4 +1,8 @@
 @props(['subject' => null])
-{{-- Opens Gmail's compose window in a new tab instead of the visitor's default mail app. --}}
-<a href="https://mail.google.com/mail/?{{ http_build_query(array_filter(['view' => 'cm', 'fs' => 1, 'to' => config('storefront.email'), 'su' => $subject]), '', '&', PHP_QUERY_RFC3986) }}"
-    target="_blank" rel="noopener" {{ $attributes }}>{{ $slot->isEmpty() ? config('storefront.email') : $slot }}</a>
+@php
+    // Gmail's own mailto handler: opens the visitor's inbox with a "New message" window
+    // (recipient and subject filled in) instead of the default desktop mail app.
+    $mailto = 'mailto:'.config('storefront.email').($subject ? '?subject='.rawurlencode($subject) : '');
+    $href = 'https://mail.google.com/mail/?'.http_build_query(['extsrc' => 'mailto', 'url' => $mailto], '', '&', PHP_QUERY_RFC3986);
+@endphp
+<a href="{{ $href }}" target="_blank" rel="noopener" {{ $attributes }}>{{ $slot->isEmpty() ? config('storefront.email') : $slot }}</a>

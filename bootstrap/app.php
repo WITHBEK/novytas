@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\AdminAuthenticate;
 use App\Http\Middleware\AdminSession;
+use App\Http\Middleware\EnsureCustomerIsActive;
 use App\Http\Middleware\GuestOrderAccess;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -19,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->preventRequestForgery(except: ['payments/qpay/callback']);
         $middleware->prependToGroup('web', AdminSession::class);
+        $middleware->appendToGroup('web', EnsureCustomerIsActive::class);
         $middleware->alias(['admin.auth' => AdminAuthenticate::class, 'guest.order' => GuestOrderAccess::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
