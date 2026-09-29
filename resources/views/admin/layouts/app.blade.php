@@ -29,8 +29,8 @@
     <header class="topbar">
         @auth('admin')<button class="menu-toggle secondary" type="button" aria-label="Цэс" aria-controls="admin-sidebar" aria-expanded="false" data-sidebar-toggle><x-admin.icon name="menu" /></button>
 @endauth
-        <span class="topbar-title">
-@yield('title', 'Хяналтын самбар')</span>
+        {{-- Each page shows its own title as the h1 below; the bar only keeps tools on the right. --}}
+        <span class="topbar-spacer" aria-hidden="true"></span>
         <button class="theme-toggle secondary" type="button" data-theme-toggle aria-pressed="false" aria-label="Харанхуй горим руу шилжих"><x-admin.icon name="moon" class="theme-icon-moon" /><x-admin.icon name="sun" class="theme-icon-sun" /></button>
         @auth('admin')
             <form class="quick-search" action="{{ route('admin.products.index') }}" method="GET" role="search"><x-admin.icon name="search" /><label class="sr-only" for="quick-search">Бүтээгдэхүүн хурдан хайх</label><input id="quick-search" name="q" placeholder="Бүтээгдэхүүн хайх…" maxlength="100"><button type="submit" class="search-submit" aria-label="Хайх"><x-admin.icon name="arrow" /></button></form>
