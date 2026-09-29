@@ -15,7 +15,7 @@ function apply(theme) {
         button.setAttribute("aria-label", dark ? "Гэрэл горим руу шилжих" : "Харанхуй горим руу шилжих");
         button.title = button.getAttribute("aria-label");
     });
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#141a16" : "#196646");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#161616" : "#196646");
 }
 
 apply(root.dataset.theme === "dark" ? "dark" : "light");
