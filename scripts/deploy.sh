@@ -9,14 +9,16 @@ php artisan down --retry=15 || true
 trap 'php artisan up' EXIT
 
 git pull --ff-only origin main
+export COMPOSER_ALLOW_SUPERUSER=1
 composer install --no-dev --optimize-autoloader --no-interaction
 npm ci --no-audit --no-fund
 npm run build
 php artisan migrate --force
-php artisan db:seed --class=HappyNozSeeder --force
 php artisan optimize:clear
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache
+# Commands above may run as root; the web server (www-data) must still write logs, cache and uploads.
+if [ "$(id -u)" -eq 0 ]; then chown -R www-data:www-data storage bootstrap/cache; fi
 
 echo "Deploy done: $(git log -1 --format='%h %s')"

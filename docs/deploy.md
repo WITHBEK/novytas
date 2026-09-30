@@ -1,5 +1,17 @@
 # Сервер дээр байршуулах (deploy)
 
+## Хамгийн хялбар арга: нэг скрипт
+
+Шинэ Ubuntu 22.04/24.04 VPS дээр root-ээр:
+
+```bash
+git clone https://github.com/WITHBEK/novytas.git /var/www/novytas
+bash /var/www/novytas/scripts/server-setup.sh
+cd /var/www/novytas && sudo -u www-data php artisan admin:create
+```
+
+Скрипт PHP, MySQL, Nginx, Node суулгаж, өгөгдлийн сан болон `.env`-ийг үүсгэн, сайтыг build хийж, HTTPS болон cron-ийг тохируулна. Өмнө нь домэйны DNS-д `@` болон `www` A record-оор серверийн IP-г заасан байх ёстой. Доорх гарын авлагын алхмууд нь скрипт юу хийдгийг тайлбарлана.
+
 ## 1. Сервер бэлдэх
 
 - PHP 8.3 (extensions: `pdo_mysql`, `mbstring`, `gd`, `intl`, `bcmath`, `curl`, `fileinfo`)
