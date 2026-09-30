@@ -179,6 +179,24 @@ class QPayIntegrationTest extends TestCase
         $this->assertSame(5, $product->fresh()->stock_quantity);
     }
 
+    public function test_numeric_payment_ids_are_accepted(): void
+    {
+        Http::swap(new Factory);
+        Http::preventStrayRequests();
+        Http::fake([
+            self::BASE.'/v2/auth/token' => Http::response(['access_token' => 'test-access-token', 'expires_in' => now()->timestamp + 3600]),
+            self::BASE.'/v2/invoice' => Http::response($this->invoiceResponse()),
+            self::BASE.'/v2/payment/check' => Http::response(['count' => 1, 'rows' => [['payment_id' => 593744473]]]),
+            self::BASE.'/v2/payment/593744473' => Http::response(['payment_id' => 593744473, 'object_type' => 'INVOICE', 'object_id' => 'invoice-123',
+                'payment_status' => 'PAID', 'payment_amount' => '20000.00', 'payment_currency' => 'MNT']),
+        ]);
+        [$order] = $this->order();
+        app(PaymentService::class)->invoice($order);
+        $this->postJson($this->callbackUrl($order))->assertOk();
+        $this->assertSame('paid', $order->fresh()->payment_status);
+        $this->assertSame('593744473', Payment::sole()->payment_id);
+    }
+
     public function test_get_callback_is_verified_like_post(): void
     {
         $this->fakeProvider();

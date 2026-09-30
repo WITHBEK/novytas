@@ -94,13 +94,18 @@ class QPayGateway implements PaymentGateway
             'order_number' => $order->order_number, 'amount' => 0, 'currency' => 'MNT'];
         $paid = [];
         foreach ($data['rows'] as $row) {
-            if (! is_array($row) || ! $this->identifier($row['payment_id'] ?? null)) {
+            // QPay may send payment_id as a number or a string; compare them as strings.
+            $paymentId = is_array($row) && is_int($row['payment_id'] ?? null) ? (string) $row['payment_id'] : ($row['payment_id'] ?? null);
+            if (! is_array($row) || ! $this->identifier($paymentId)) {
                 $this->unavailable('malformed_payment_row', $context);
             }
             // The public check example has empty rows. The documented detail endpoint
             // supplies explicit invoice identity, status, amount and currency.
-            $detail = $this->request('GET', '/v2/payment/'.rawurlencode($row['payment_id']), [], $context);
-            if (($detail['payment_id'] ?? null) !== $row['payment_id']
+            $detail = $this->request('GET', '/v2/payment/'.rawurlencode($paymentId), [], $context);
+            if (is_int($detail['payment_id'] ?? null)) {
+                $detail['payment_id'] = (string) $detail['payment_id'];
+            }
+            if (($detail['payment_id'] ?? null) !== $paymentId
                 || ($detail['object_type'] ?? null) !== 'INVOICE' || ($detail['object_id'] ?? null) !== $payment->invoice_id
                 || ! is_string($detail['payment_status'] ?? null)) {
                 $this->unavailable('payment_identity_mismatch', $context);
