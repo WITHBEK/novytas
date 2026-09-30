@@ -9,16 +9,70 @@
   - `php.ini`: `upload_max_filesize = 12M`, `post_max_size = 128M`, `memory_limit = 256M`, мөн `upload_tmp_dir` бичих эрхтэй хавтас байх.
   - Nginx: `client_max_body_size 128m;` (эсвэл Apache: `LimitRequestBody 134217728`).
 
+### VPS (Ubuntu 24.04) дээр анх удаа
+
+```bash
+sudo apt update && sudo apt install -y nginx mysql-server git unzip certbot python3-certbot-nginx \
+  php8.3-fpm php8.3-mysql php8.3-mbstring php8.3-gd php8.3-intl php8.3-bcmath php8.3-curl php8.3-xml php8.3-zip
+# Composer: https://getcomposer.org/download/   Node 20: https://github.com/nodesource/distributions
+
+sudo mysql -e "CREATE DATABASE novytas CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+  CREATE USER 'novytas'@'localhost' IDENTIFIED BY 'ӨӨРИЙН-ХҮЧТЭЙ-НУУЦ-ҮГ';
+  GRANT ALL ON novytas.* TO 'novytas'@'localhost';"
+
+sudo mkdir -p /var/www && sudo chown $USER /var/www
+git clone https://github.com/WITHBEK/novytas.git /var/www/novytas
+```
+
+`/etc/php/8.3/fpm/php.ini` дээр 1-р хэсгийн хэмжээнүүдийг тохируулаад `sudo systemctl restart php8.3-fpm`.
+
+Nginx (`/etc/nginx/sites-available/novytas`, дараа нь `sudo ln -s` хийж `sites-enabled`-д холбоно):
+
+```nginx
+server {
+    listen 80;
+    server_name novytas.mn www.novytas.mn;
+    root /var/www/novytas/public;
+    index index.php;
+    client_max_body_size 128m;
+
+    location / { try_files $uri $uri/ /index.php?$query_string; }
+    location ~ \.php$ {
+        include snippets/fastcgi-php.conf;
+        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
+    }
+    location ~ /\.(?!well-known) { deny all; }
+}
+```
+
+```bash
+sudo nginx -t && sudo systemctl reload nginx
+sudo certbot --nginx -d novytas.mn -d www.novytas.mn   # HTTPS
+```
+
 ## 2. Код суулгах
 
 ```bash
+cd /var/www/novytas
 composer install --no-dev --optimize-autoloader
 npm ci && npm run build
-cp .env.example .env && php artisan key:generate
+cp .env.example .env && php artisan key:generate   # дараа нь .env-ийг 3-р хэсгийн дагуу засна
 php artisan migrate --force
+php artisan db:seed --force        # Happy Noz бүтээгдэхүүнүүд (далд, үнэ 0), demo бараа орохгүй
 php artisan storage:link
 php artisan config:cache && php artisan route:cache && php artisan view:cache
 php artisan admin:create          # анхны админ хэрэглэгч
+sudo chown -R www-data:$USER storage bootstrap/cache && sudo chmod -R 775 storage bootstrap/cache
+```
+
+Seed хийсний дараа admin-аас бүтээгдэхүүн бүрийн үнэ, нөөцийг оруулж идэвхжүүлнэ. Локал компьютер дээрх үнэ, захиалга, upload хийсэн зургууд сервер рүү автоматаар шилжихгүй.
+
+### Дараагийн шинэчлэлүүд
+
+GitHub руу push хийсний дараа сервер дээр:
+
+```bash
+cd /var/www/novytas && bash scripts/deploy.sh
 ```
 
 Cron (захиалгын хугацаа дуусгах, нэхэмжлэх цуцлах):
@@ -35,7 +89,13 @@ APP_DEBUG=false
 APP_URL=https://novytas.mn
 SESSION_ENCRYPT=true
 SESSION_SECURE_COOKIE=true
-DB_DATABASE=...  DB_USERNAME=...  DB_PASSWORD=...
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_DATABASE=novytas
+DB_USERNAME=novytas
+DB_PASSWORD=...
+PAYMENT_DRIVER=disabled          # QPay key бэлэн болмогц qpay болгоно (docs/qpay-go-live.md)
+QPAY_CALLBACK_URL=https://novytas.mn/payments/qpay/callback
 ```
 
 `.env`-ийг өөрчлөх бүрдээ `php artisan config:cache` ажиллуулна.
