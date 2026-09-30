@@ -221,10 +221,10 @@ try {
     await go("/admin/products/"+ids.product+"/edit");
     await evaluate('document.querySelectorAll("[data-spec-row]").forEach(r=>r.remove());document.querySelector("[data-add-spec]").click()');
     assert.equal(await evaluate('document.querySelectorAll("[data-spec-row]").length'),1);
-    await evaluate('document.querySelectorAll("[data-spec-row] input")[0].value="Browser label";document.querySelectorAll("[data-spec-row] input")[2].value="Browser value";document.querySelector("#admin-main>form").requestSubmit()');
+    await evaluate('document.querySelectorAll("[data-spec-row] input")[0].value="Browser label";document.querySelectorAll("[data-spec-row] input")[1].value="Browser value";document.querySelector("#admin-main>form").requestSubmit()');
     await until('!!document.querySelector(".notice.success") && document.readyState==="complete"');
     assert.equal(await evaluate('document.querySelectorAll("[data-spec-row]").length'),1);
-    assert.equal(await evaluate('document.querySelectorAll("[data-spec-row] input")[2].value'),"Browser value");
+    assert.equal(await evaluate('document.querySelectorAll("[data-spec-row] input")[1].value'),"Browser value");
     await go("/admin/products/create");
     assert.equal(await evaluate('document.querySelector("#admin-main>form").enctype'), "multipart/form-data");
     assert(await evaluate('document.querySelector("#product-images")?.name === "images[]"'), "Product create must offer image selection before saving");

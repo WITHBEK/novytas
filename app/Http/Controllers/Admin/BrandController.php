@@ -8,6 +8,7 @@ use App\Http\Requests\Admin\ListRequest;
 use App\Models\Brand;
 use App\Services\TaxonomyService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class BrandController extends Controller
@@ -39,6 +40,14 @@ class BrandController extends Controller
         $service->save($brand, $request->validated());
 
         return to_route('admin.brands.edit', $brand->id)->with('success', 'Брэнд шинэчлэгдлээ.');
+    }
+
+    public function status(Request $request, Brand $brand): RedirectResponse
+    {
+        $active = (bool) $request->validate(['is_active' => ['required', 'boolean']])['is_active'];
+        $brand->forceFill(['is_active' => $active])->save();
+
+        return back()->with('success', $brand->name.($active ? ' идэвхтэй боллоо.' : ' идэвхгүй боллоо.'));
     }
 
     public function destroy(Brand $brand, TaxonomyService $service): RedirectResponse

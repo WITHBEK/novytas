@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\ListRequest;
 use App\Models\User;
 use App\PaymentStatus;
 use App\Rules\SecurePin;
+use App\Services\PhoneNormalizer;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -14,9 +15,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
-/** Read-only view of storefront customers. Admins can block an account but never edit its sign-in identity. */
+/** Storefront customers: admins can correct contact details, block, reset the code or delete an account. */
 class CustomerController extends Controller
 {
     public function index(ListRequest $request): View
@@ -41,7 +43,53 @@ class CustomerController extends Controller
         ]);
     }
 
-    public function update(Request $request, User $customer): RedirectResponse
+    /** Correct a customer's name, phone or email. A changed phone or email signs them out everywhere. */
+    public function update(Request $request, User $customer, PhoneNormalizer $phones): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => ['nullable', 'string', 'max:150'],
+            'phone' => ['nullable', 'string', 'max:40'],
+            'email' => ['nullable', 'email', 'max:255'],
+        ], ['email.email' => 'Имэйл хаяг буруу байна.']);
+        $phone = filled($data['phone'] ?? null) ? $phones->normalize($data['phone']) : null;
+        $email = filled($data['email'] ?? null) ? strtolower(trim($data['email'])) : null;
+        if (! $phone && ! $customer->google_id) {
+            throw ValidationException::withMessages(['phone' => 'Утасны дугаараар нэвтэрдэг хэрэглэгчийн дугаарыг хоосон орхих боломжгүй.']);
+        }
+        DB::transaction(function () use ($customer, $data, $phone, $email) {
+            $locked = User::whereKey($customer->id)->lockForUpdate()->firstOrFail();
+            if ($phone && User::where('phone', $phone)->whereKeyNot($locked->id)->exists()) {
+                throw ValidationException::withMessages(['phone' => 'Энэ дугаараар өөр хэрэглэгч бүртгэлтэй байна.']);
+            }
+            if ($email && User::where('email', $email)->whereKeyNot($locked->id)->exists()) {
+                throw ValidationException::withMessages(['email' => 'Энэ имэйлээр өөр хэрэглэгч бүртгэлтэй байна.']);
+            }
+            $identityChanged = $locked->phone !== $phone || $locked->email !== $email;
+            $locked->forceFill(['name' => filled($data['name'] ?? null) ? trim($data['name']) : null, 'phone' => $phone, 'email' => $email]);
+            if ($identityChanged) {
+                $locked->forceFill(['remember_token' => Str::random(60)]);
+            }
+            $locked->save();
+            if ($identityChanged) {
+                $this->endSessions($locked);
+            }
+        });
+
+        return to_route('admin.customers.show', $customer->id)->with('success', 'Хэрэглэгчийн мэдээлэл шинэчлэгдлээ.');
+    }
+
+    /** Removes the account and signs it out; its orders stay in the order history without the link. */
+    public function destroy(User $customer): RedirectResponse
+    {
+        DB::transaction(function () use ($customer) {
+            $this->endSessions($customer);
+            $customer->delete();
+        });
+
+        return to_route('admin.customers.index')->with('success', 'Хэрэглэгч устгагдлаа. Захиалгын түүх хадгалагдсан.');
+    }
+
+    public function status(Request $request, User $customer): RedirectResponse
     {
         $active = $request->validate(['is_active' => ['required', 'boolean']])['is_active'];
         DB::transaction(function () use ($customer, $active) {

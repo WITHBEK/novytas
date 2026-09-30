@@ -1,6 +1,6 @@
 <div class="spec-row" data-spec-row>
-@foreach(['label_mn'=>'Нэр MN', 'label_en'=>'Нэр EN', 'value_mn'=>'Утга MN', 'value_en'=>'Утга EN', 'sort_order'=>'Эрэмбэ'] as $field=>$label)
-<x-admin.field :name="'specifications['.$index.']['.$field.']'" :label="$label" :value="$row[$field] ?? ($field === 'sort_order' ? 0 : '')" :type="$field==='sort_order'?'number':'text'" :required="in_array($field, ['label_mn','value_mn'])" />
-@endforeach
-<button type="button" class="danger small" data-remove-spec>Мөр хасах</button>
+<x-admin.field :name="'specifications['.$index.'][label_mn]'" label="Нэр" :value="$row['label_mn'] ?? ''" required placeholder="Жишээ: Савлагаа" />
+<x-admin.field :name="'specifications['.$index.'][value_mn]'" label="Утга" :value="$row['value_mn'] ?? ''" required placeholder="Жишээ: 1 хайрцагт 6 ширхэг" />
+<input type="hidden" name="specifications[{{ $index }}][sort_order]" value="{{ $index }}">
+<button type="button" class="danger small" data-remove-spec>Хасах</button>
 </div>

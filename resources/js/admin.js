@@ -71,7 +71,7 @@ document.querySelectorAll("[data-image-upload]").forEach(input => {
         clearPreviews();
         const files = [...input.files];
         const message = files.length > 10 ? "Нэг удаа 10 хүртэл зураг сонгоно уу."
-            : files.some(file => file.size > 5 * 1024 * 1024) ? "Зураг тус бүр 5MB-аас бага хэмжээтэй байх ёстой."
+            : files.some(file => file.size > 10 * 1024 * 1024) ? "Зураг тус бүр 10MB-аас бага хэмжээтэй байх ёстой."
             : files.some(file => !["image/jpeg", "image/png", "image/webp"].includes(file.type)) ? "JPG, PNG эсвэл WebP зураг сонгоно уу." : "";
         input.setCustomValidity(message);
         input.setAttribute("aria-invalid", String(Boolean(message)));

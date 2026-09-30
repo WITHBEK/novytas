@@ -440,3 +440,27 @@ a.attention-notice:hover { filter: brightness(0.97); }
 .delivery-main { max-width: 1280px; margin: 0 auto; padding: 18px 16px 40px; }
 .delivery-app .login-card { margin: 8vh auto 0; }
 @media (max-width: 480px) { .delivery-user { display: none; } }
+
+/* On/off switch for one-click status changes in lists */
+.toggle-form { margin: 0; }
+.switch { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0; border: 0; background: none; color: var(--color-muted); font-size: 12px; font-weight: 600; cursor: pointer; box-shadow: none; }
+.switch:hover { background: none; color: var(--color-text); }
+.switch-track { position: relative; width: 34px; height: 20px; border-radius: 999px; background: var(--color-border); transition: background .15s ease; }
+.switch-thumb { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: rgb(255 255 255); box-shadow: 0 1px 2px rgb(0 0 0 / .25); transition: transform .15s ease; }
+.switch[aria-checked="true"] { color: var(--color-success-text); }
+.switch[aria-checked="true"] .switch-track { background: var(--color-primary); }
+.switch[aria-checked="true"] .switch-thumb { transform: translateX(14px); }
+.switch:focus-visible .switch-track { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .switch-track, .switch-thumb { transition: none; } }
+
+/* Optional product fields fold away so the form shows only what is needed */
+.optional-panel > summary { display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; }
+.optional-panel > summary::-webkit-details-marker { display: none; }
+.optional-panel > summary::before { content: "+"; display: inline-grid; place-items: center; width: 24px; height: 24px; border: 1px solid var(--color-border); border-radius: 6px; color: var(--color-primary); font-weight: 700; }
+.optional-panel[open] > summary::before { content: "−"; }
+.optional-panel > summary h2 { margin: 0; }
+.optional-panel[open] > summary { margin-bottom: 16px; }
+.optional-panel h3 { margin: 22px 0 12px; font-size: 15px; }
+.optional-panel .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.spec-row { display: grid; grid-template-columns: 1fr 1.6fr auto; gap: 10px; align-items: end; }
+@media (max-width: 640px) { .spec-row { grid-template-columns: 1fr; } }

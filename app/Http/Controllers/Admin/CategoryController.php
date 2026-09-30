@@ -8,6 +8,7 @@ use App\Http\Requests\Admin\ListRequest;
 use App\Models\Category;
 use App\Services\TaxonomyService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class CategoryController extends Controller
@@ -44,6 +45,14 @@ class CategoryController extends Controller
         $service->save($category, $request->validated());
 
         return to_route('admin.categories.edit', $category->id)->with('success', 'Ангилал шинэчлэгдлээ.');
+    }
+
+    public function status(Request $request, Category $category): RedirectResponse
+    {
+        $active = (bool) $request->validate(['is_active' => ['required', 'boolean']])['is_active'];
+        $category->forceFill(['is_active' => $active])->save();
+
+        return back()->with('success', $category->name_mn.($active ? ' идэвхтэй боллоо.' : ' идэвхгүй боллоо.'));
     }
 
     public function destroy(Category $category, TaxonomyService $service): RedirectResponse

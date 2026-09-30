@@ -16,13 +16,16 @@
         </section>
     </div>
     <aside class="order-rail">
-        <section class="panel"><h2>Хэрэглэгч</h2>
-            <dl>
-                <dt>Нэр</dt><dd>{{ $customer->name ?: '—' }}</dd>
-                <dt>Утас</dt><dd>{{ $customer->phone ?: '—' }}</dd>
-                <dt>Имэйл</dt><dd>{{ $customer->email ?: '—' }}</dd>
-                <dt>Нэвтрэх арга</dt><dd>{{ collect([$customer->password ? 'Утас + код' : null, $customer->google_id ? 'Google' : null])->filter()->join(', ') ?: '—' }}</dd>
-            </dl>
+        <section class="panel" id="edit"><h2>Хэрэглэгч</h2>
+            <p class="muted">Нэвтрэх арга: {{ collect([$customer->password ? 'Утас + код' : null, $customer->google_id ? 'Google' : null])->filter()->join(', ') ?: '—' }}</p>
+            <form action="{{ route('admin.customers.update', $customer->id) }}" method="POST" class="stack">
+                @csrf @method('PUT')
+                <x-admin.field name="name" label="Нэр" :value="$customer->name" maxlength="150" />
+                <x-admin.field name="phone" label="Утас" type="tel" :value="$customer->phone" maxlength="40" placeholder="99112233" inputmode="tel" />
+                <x-admin.field name="email" label="Имэйл" type="email" :value="$customer->email" maxlength="255" />
+                <p class="muted">Утас эсвэл имэйлийг өөрчилбөл хэрэглэгч бүх төхөөрөмжөөсөө гарч, шинэ мэдээллээр дахин нэвтэрнэ.</p>
+                <button type="submit">Хадгалах</button>
+            </form>
         </section>
         @if($customer->phone)
         <section class="panel"><h2>Нэвтрэх код</h2>
@@ -42,6 +45,13 @@
                 @csrf @method('PATCH')
                 <input type="hidden" name="is_active" value="{{ $customer->is_active ? 0 : 1 }}">
                 <button @class(['danger' => $customer->is_active, 'secondary' => ! $customer->is_active])>{{ $customer->is_active ? 'Идэвхгүй болгох' : 'Идэвхжүүлэх' }}</button>
+            </form>
+        </section>
+        <section class="panel"><h2>Устгах</h2>
+            <p class="muted">Бүртгэл бүрмөсөн устгагдана, буцаах боломжгүй. Захиалгууд нь захиалгын түүхэнд хэвээр үлдэнэ.</p>
+            <form action="{{ route('admin.customers.destroy', $customer->id) }}" method="POST" class="stack" data-confirm="{{ $customer->displayName() }} хэрэглэгчийг бүрмөсөн устгах уу? Буцаах боломжгүй." data-confirm-label="Устгах">
+                @csrf @method('DELETE')
+                <button type="submit" class="danger">Хэрэглэгч устгах</button>
             </form>
         </section>
     </aside>

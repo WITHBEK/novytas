@@ -11,6 +11,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Services\ProductManagementService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class ProductController extends Controller
@@ -57,6 +58,18 @@ class ProductController extends Controller
         $service->save($product, $request->validated());
 
         return to_route('admin.products.edit', $product->id)->with('success', 'Бүтээгдэхүүн шинэчлэгдлээ.');
+    }
+
+    public function status(Request $request, Product $product): RedirectResponse
+    {
+        $active = (bool) $request->validate(['is_active' => ['required', 'boolean']])['is_active'];
+        $product->forceFill(['is_active' => $active])->save();
+        $message = $product->name_mn.($active ? ' идэвхтэй боллоо.' : ' идэвхгүй боллоо.');
+        if ($active && $product->price < 1) {
+            $message .= ' Үнэ 0 байгаа тул сайт дээр "Үнэ лавлана уу" гэж харагдах бөгөөд захиалах боломжгүй. Засах хэсгээс үнээ оруулна уу.';
+        }
+
+        return back()->with('success', $message);
     }
 
     public function destroy(Product $product, ProductManagementService $service): RedirectResponse

@@ -104,7 +104,7 @@ class AdminCatalogTest extends TestCase
             UploadedFile::fake()->create('fake.jpg', 1, 'text/plain'),
             UploadedFile::fake()->image('image.gif'),
             UploadedFile::fake()->image('image.php'),
-            UploadedFile::fake()->image('large.png')->size(5121),
+            UploadedFile::fake()->image('large.png')->size(10241),
             UploadedFile::fake()->image('wide.png', 6001, 1),
             UploadedFile::fake()->image('tall.png', 1, 6001),
         ] as $file) {

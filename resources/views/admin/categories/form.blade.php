@@ -12,7 +12,7 @@
 <x-admin.field name="description_en" label="Тайлбар EN" :value="$category->description_en" type="textarea" maxlength="10000" />
 <x-admin.field name="sort_order" label="Эрэмбэ" :value="$category->sort_order" type="number" min="0" required />
 <x-admin.check name="is_active" label="Идэвхтэй" :value="$category->is_active" />
-<x-admin.field name="image" label="Зураг (5MB хүртэл)" type="file" accept=".jpg,.jpeg,.png,.webp" />
+<x-admin.field name="image" label="Зураг (10MB хүртэл)" type="file" accept=".jpg,.jpeg,.png,.webp" />
 @if($category->image_path)<div><img class="preview" src="{{ asset($category->image_path) }}" alt="{{ $category->name }}"><x-admin.check name="remove_image" label="Одоогийн зургийг устгах" /></div>@endif
 </div><div class="actions"><button>Хадгалах</button><a href="{{ route('admin.categories.index') }}">Буцах</a></div>
 </form>
