@@ -70,6 +70,9 @@ class CartService
     private function persistQuantity(int $id, int $quantity): void
     {
         $product = Product::published()->findOrFail($id);
+        if ($product->price < 1) {
+            throw ValidationException::withMessages(['quantity' => 'Энэ бүтээгдэхүүний үнэ хараахан тогтоогдоогүй байна. Бидэнтэй холбогдоно уу.']);
+        }
         if ($quantity < 1 || $quantity > min(99, $product->stock_quantity)) {
             throw ValidationException::withMessages(['quantity' => 'Сонгосон тоо ширхэг бэлэн нөөцөөс хэтэрсэн байна.']);
         }

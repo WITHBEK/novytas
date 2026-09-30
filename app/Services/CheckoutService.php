@@ -62,7 +62,7 @@ class CheckoutService
                     $subtotal = 0;
                     foreach ($stored as $id => $quantity) {
                         $product = $products->get($id);
-                        if (! $product || ! is_int($quantity) || $quantity < 1 || $quantity > 99 || $quantity > $product->stock_quantity) {
+                        if (! $product || $product->price < 1 || ! is_int($quantity) || $quantity < 1 || $quantity > 99 || $quantity > $product->stock_quantity) {
                             throw ValidationException::withMessages(['cart' => 'Бүтээгдэхүүний нөөц эсвэл төлөв өөрчлөгдсөн. Сагсаа дахин шалгана уу.']);
                         }
                         $lineTotal = $product->price * $quantity;

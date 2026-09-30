@@ -91,4 +91,10 @@ class Product extends Model
     {
         return $this->stock_quantity > 0;
     }
+
+    /** In stock and priced: a product still at price 0 is shown but cannot be ordered. */
+    public function getPurchasableAttribute(): bool
+    {
+        return $this->in_stock && $this->price > 0;
+    }
 }

@@ -21,7 +21,7 @@ Route::get('/about', [PageController::class, 'about'])->name('about');
 Route::get('/news', [PageController::class, 'news'])->name('news');
 Route::get('/contact', [PageController::class, 'contact'])->name('contact');
 
-Route::post('/payments/qpay/callback', QPayCallbackController::class)
+Route::match(['get', 'post'], '/payments/qpay/callback', QPayCallbackController::class)
     ->middleware('throttle:120,1,qpay-callback:')->name('payments.qpay.callback');
 
 Route::get('/cart', [CartController::class, 'index'])->block(10, 10)->name('cart.index');

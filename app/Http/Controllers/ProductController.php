@@ -52,7 +52,7 @@ class ProductController extends Controller
         return view('products.index', [
             'products' => $query->orderByDesc('id')->paginate(12)->withQueryString(),
             'categories' => Category::active()->orderBy('sort_order')->get(),
-            'brands' => Brand::active()->orderBy('sort_order')->orderBy('name')->get(),
+            'brands' => Brand::withPublishedProducts()->orderBy('sort_order')->orderBy('name')->get(),
             'filters' => $filters,
         ]);
     }

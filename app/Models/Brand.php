@@ -24,6 +24,12 @@ class Brand extends Model
         return $this->hasMany(Product::class);
     }
 
+    /** Active brands with at least one product on sale, so filters never lead to an empty list. */
+    public function scopeWithPublishedProducts(Builder $query): Builder
+    {
+        return $query->active()->whereHas('products', fn (Builder $products) => $products->published());
+    }
+
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);

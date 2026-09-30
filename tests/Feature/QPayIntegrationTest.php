@@ -179,6 +179,18 @@ class QPayIntegrationTest extends TestCase
         $this->assertSame(5, $product->fresh()->stock_quantity);
     }
 
+    public function test_get_callback_is_verified_like_post(): void
+    {
+        $this->fakeProvider();
+        [$order, $product] = $this->order();
+        app(PaymentService::class)->invoice($order);
+        // QPay may notify with GET; the query reference is checked and the payment is re-verified via the API.
+        $this->getJson($this->callbackUrl($order))->assertOk();
+        $this->assertSame('paid', $order->fresh()->payment_status);
+        $this->assertSame(3, $product->fresh()->stock_quantity);
+        $this->getJson('/payments/qpay/callback?order='.$order->order_number.'&reference='.str_repeat('a', 64))->assertNotFound();
+    }
+
     public function test_verified_callback_and_repeated_manual_checks_finalize_exactly_once(): void
     {
         $this->fakeProvider();
@@ -288,7 +300,6 @@ class QPayIntegrationTest extends TestCase
         $this->post('/payment/'.$order->order_number.'/check')->assertStatus(419);
         $this->post('/payment/'.$order->order_number.'/retry')->assertStatus(419);
         $this->post('/payments/qpay/callback-extra')->assertStatus(419);
-        $this->get($this->callbackUrl($order))->assertStatus(405);
     }
 
     public function test_callback_reference_cannot_be_guessed_or_replaced_by_body_fields(): void
