@@ -2,8 +2,8 @@
 
 use App\Http\Middleware\AdminAuthenticate;
 use App\Http\Middleware\AdminSession;
+use App\Http\Middleware\CourierAuthenticate;
 use App\Http\Middleware\EnsureCustomerIsActive;
-use App\Http\Middleware\EnsureStaffRole;
 use App\Http\Middleware\GuestOrderAccess;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
@@ -23,7 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->preventRequestForgery(except: ['payments/qpay/callback']);
         $middleware->prependToGroup('web', AdminSession::class);
         $middleware->appendToGroup('web', EnsureCustomerIsActive::class);
-        $middleware->alias(['admin.auth' => AdminAuthenticate::class, 'guest.order' => GuestOrderAccess::class, 'staff.role' => EnsureStaffRole::class]);
+        $middleware->alias(['admin.auth' => AdminAuthenticate::class, 'guest.order' => GuestOrderAccess::class, 'courier.auth' => CourierAuthenticate::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->render(function (Throwable $exception, Request $request) {

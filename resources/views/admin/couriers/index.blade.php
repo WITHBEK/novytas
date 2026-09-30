@@ -27,7 +27,7 @@
     </div>
     <aside class="order-rail">
         <section class="panel"><h2>Хүргэгч нэмэх</h2>
-            <p class="muted">Хүргэгч энэ нэвтрэх нэр, нууц үгээр <strong>/admin/login</strong> хаягаар нэвтэрч, зөвхөн хүргэлтийн самбараа харна. Захиалгын бараа, хаяг, утасны дугаараас өөр мэдээлэл харагдахгүй.</p>
+            <p class="muted">Хүргэгч энэ нэвтрэх нэр, нууц үгээр <strong>{{ url('/delivery/login') }}</strong> хаягаар нэвтэрч, зөвхөн хүргэлтийн хүснэгтээ харна. Захиалгын бараа, хаяг, утасны дугаараас өөр мэдээлэл харагдахгүй.</p>
             <form method="POST" action="{{ route('admin.couriers.store') }}" class="stack">
                 @csrf
                 <x-admin.field name="name" label="Нэр" required maxlength="150" />

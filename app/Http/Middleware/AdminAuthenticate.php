@@ -13,7 +13,9 @@ class AdminAuthenticate
     {
         $guard = Auth::guard('admin');
         $admin = $guard->user();
-        if (! $admin || ! $admin->fresh()?->is_active) {
+        $fresh = $admin?->fresh();
+        // Couriers have their own sign-in at /delivery and never reach the back office.
+        if (! $fresh || ! $fresh->is_active || $fresh->isCourier()) {
             if ($admin) {
                 $guard->logout();
                 $request->session()->invalidate();

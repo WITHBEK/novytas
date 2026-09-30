@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\LoginRequest;
+use App\Models\Admin;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -15,9 +16,7 @@ class AuthController extends Controller
 {
     public function create(): View|RedirectResponse
     {
-        $staff = Auth::guard('admin')->user();
-
-        return $staff?->is_active ? to_route($staff->homeRoute()) : view('admin.auth.login');
+        return Auth::guard('admin')->user()?->is_active ? to_route('admin.dashboard') : view('admin.auth.login');
     }
 
     public function store(LoginRequest $request): RedirectResponse
@@ -29,14 +28,14 @@ class AuthController extends Controller
         }
         RateLimiter::hit($key, 60);
         RateLimiter::hit($ipKey, 60);
-        if (! Auth::guard('admin')->attempt([...$request->validated(), 'is_active' => true])) {
+        if (! Auth::guard('admin')->attempt([...$request->validated(), 'is_active' => true, 'role' => Admin::ROLE_ADMIN])) {
             throw ValidationException::withMessages(['username' => 'Нэвтрэх мэдээлэл буруу байна.']);
         }
         RateLimiter::clear($key);
         $request->session()->regenerate();
         Auth::guard('admin')->user()->forceFill(['last_login_at' => now()])->save();
 
-        return to_route(Auth::guard('admin')->user()->homeRoute());
+        return to_route('admin.dashboard');
     }
 
     public function destroy(Request $request): RedirectResponse

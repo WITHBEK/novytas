@@ -52,6 +52,17 @@ class DeliveryService
         });
     }
 
+    /** An admin checks a delivery the courier reported as handed over. */
+    public function confirm(Admin $admin, Order $order): void
+    {
+        $this->locked($order, function (Order $locked) use ($admin) {
+            if ($locked->order_status !== OrderStatus::Delivered || $locked->delivery_confirmed_at) {
+                $this->fail('Зөвхөн хүргэгдсэн, баталгаажаагүй захиалгыг баталгаажуулна.');
+            }
+            $locked->forceFill(['delivery_confirmed_at' => now(), 'delivery_confirmed_by' => $admin->id])->save();
+        });
+    }
+
     /** Hands an order back to the pool before it has left for delivery. */
     public function release(Admin $courier, Order $order): void
     {

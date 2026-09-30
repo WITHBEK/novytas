@@ -6,64 +6,50 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\OrderStatus;
 use App\Services\DeliveryService;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
-/**
- * The courier board. Couriers see only what they need to deliver: order number, items and
- * address, plus the phone number once the order is theirs. Queries select nothing else.
- */
+/** Admins watch every delivery and confirm the ones couriers report as handed over. They do not deliver. */
 class DeliveryController extends Controller
 {
+    public const VIEWS = [
+        'confirm' => 'Баталгаажуулах',
+        'active' => 'Хүргэж буй',
+        'waiting' => 'Хүргэгч хүлээж буй',
+        'confirmed' => 'Баталгаажсан',
+    ];
+
     public function __construct(private DeliveryService $deliveries) {}
 
     public function index(Request $request): View
     {
-        $me = $request->user('admin');
-        $items = ['items' => fn (HasMany $items) => $items->select(['id', 'order_id', 'product_name', 'quantity'])];
+        $view = $request->validate(['view' => ['nullable', Rule::in(array_keys(self::VIEWS))]])['view'] ?? 'confirm';
 
         return view('admin.deliveries.index', [
-            'available' => $this->deliveries->available()->with($items)->oldest('paid_at')
-                ->get(['id', 'order_number', 'delivery_address']),
-            'mine' => Order::where('courier_id', $me->id)->whereIn('order_status', [OrderStatus::Confirmed, OrderStatus::Processing, OrderStatus::Shipped])
-                ->with($items)->oldest('claimed_at')->get(['id', 'order_number', 'delivery_address', 'phone', 'order_status', 'courier_id']),
-            'deliveredToday' => Order::where('courier_id', $me->id)->where('order_status', OrderStatus::Delivered)
-                ->where('delivered_at', '>=', today())->with($items)->latest('delivered_at')->get(['id', 'order_number', 'delivery_address', 'delivered_at']),
+            'view' => $view,
+            'counts' => collect(self::VIEWS)->map(fn ($label, $key) => $this->scope($key)->count()),
+            'orders' => $this->scope($view)->with(['items:id,order_id,product_name,quantity', 'courier:id,name', 'deliveryConfirmer:id,name'])
+                ->orderByRaw('COALESCE(delivered_at, shipped_at, claimed_at, paid_at, created_at) DESC')->paginate(50)->withQueryString(),
         ]);
     }
 
-    public function claim(Request $request, Order $order): RedirectResponse
+    public function confirm(Request $request, Order $order): RedirectResponse
     {
-        $this->deliveries->claim($request->user('admin'), $order);
+        $this->deliveries->confirm($request->user('admin'), $order);
 
-        return $this->back('Захиалгыг авлаа. "Миний хүргэлтүүд" хэсэгт харагдана.');
+        return back()->with('success', $order->order_number.' хүргэлтийг баталгаажууллаа.');
     }
 
-    public function ship(Request $request, Order $order): RedirectResponse
+    private function scope(string $view): Builder
     {
-        $this->deliveries->ship($request->user('admin'), $order);
-
-        return $this->back('Хүргэлтэд гарсан гэж тэмдэглэлээ.');
-    }
-
-    public function deliver(Request $request, Order $order): RedirectResponse
-    {
-        $this->deliveries->deliver($request->user('admin'), $order);
-
-        return $this->back('Хүргэсэн гэж тэмдэглэлээ.');
-    }
-
-    public function release(Request $request, Order $order): RedirectResponse
-    {
-        $this->deliveries->release($request->user('admin'), $order);
-
-        return $this->back('Захиалгыг буцаалаа. Бусад хүргэгч авах боломжтой.');
-    }
-
-    private function back(string $message): RedirectResponse
-    {
-        return to_route('admin.deliveries.index')->with('success', $message);
+        return match ($view) {
+            'waiting' => $this->deliveries->available(),
+            'active' => Order::whereNotNull('courier_id')->whereIn('order_status', [OrderStatus::Confirmed, OrderStatus::Processing, OrderStatus::Shipped]),
+            'confirm' => Order::where('order_status', OrderStatus::Delivered)->whereNull('delivery_confirmed_at'),
+            'confirmed' => Order::whereNotNull('delivery_confirmed_at'),
+        };
     }
 }

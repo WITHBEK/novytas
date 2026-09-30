@@ -14,13 +14,13 @@ class Order extends Model
 {
     use HasFactory;
 
-    protected $guarded = ['id', 'user_id', 'courier_id', 'claimed_at', 'shipped_at', 'delivered_at', 'payment_status', 'paid_at', 'guest_token_hash', 'checkout_token', 'stock_state', 'reservation_expires_at', 'attention_reason'];
+    protected $guarded = ['id', 'user_id', 'courier_id', 'claimed_at', 'shipped_at', 'delivered_at', 'delivery_confirmed_at', 'delivery_confirmed_by', 'payment_status', 'paid_at', 'guest_token_hash', 'checkout_token', 'stock_state', 'reservation_expires_at', 'attention_reason'];
 
     protected $hidden = ['guest_token_hash', 'checkout_token'];
 
     protected function casts(): array
     {
-        return ['order_status' => OrderStatus::class, 'subtotal' => 'integer', 'delivery_fee' => 'integer', 'total_amount' => 'integer', 'paid_at' => 'datetime', 'reservation_expires_at' => 'datetime', 'claimed_at' => 'datetime', 'shipped_at' => 'datetime', 'delivered_at' => 'datetime'];
+        return ['order_status' => OrderStatus::class, 'subtotal' => 'integer', 'delivery_fee' => 'integer', 'total_amount' => 'integer', 'paid_at' => 'datetime', 'reservation_expires_at' => 'datetime', 'claimed_at' => 'datetime', 'shipped_at' => 'datetime', 'delivered_at' => 'datetime', 'delivery_confirmed_at' => 'datetime'];
     }
 
     public function isPaid(): bool
@@ -55,6 +55,11 @@ class Order extends Model
     public function courier(): BelongsTo
     {
         return $this->belongsTo(Admin::class, 'courier_id');
+    }
+
+    public function deliveryConfirmer(): BelongsTo
+    {
+        return $this->belongsTo(Admin::class, 'delivery_confirmed_by');
     }
 
     public function items(): HasMany

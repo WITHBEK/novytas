@@ -23,12 +23,6 @@ class Admin extends Authenticatable
         return $this->role === self::ROLE_COURIER;
     }
 
-    /** Where this staff member lands after signing in. */
-    public function homeRoute(): string
-    {
-        return $this->isCourier() ? 'admin.deliveries.index' : 'admin.dashboard';
-    }
-
     /** Orders this courier has taken. */
     public function deliveries(): HasMany
     {

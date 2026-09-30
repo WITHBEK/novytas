@@ -10,11 +10,17 @@ class AdminSession
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (! $request->is('admin', 'admin/*')) {
+        // Staff areas get their own strict, path-scoped session cookie, apart from shoppers.
+        $area = match (true) {
+            $request->is('admin', 'admin/*') => 'admin',
+            $request->is('delivery', 'delivery/*') => 'delivery',
+            default => null,
+        };
+        if (! $area) {
             return $next($request);
         }
         $original = config('session');
-        config(['session.cookie' => $original['cookie'].'_admin', 'session.path' => '/admin', 'session.same_site' => 'strict']);
+        config(['session.cookie' => $original['cookie'].'_'.$area, 'session.path' => '/'.$area, 'session.same_site' => 'strict']);
         app('session')->driver()->setName(config('session.cookie'));
         try {
             $response = $next($request);

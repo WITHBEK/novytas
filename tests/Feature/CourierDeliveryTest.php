@@ -19,28 +19,33 @@ class CourierDeliveryTest extends TestCase
         return $order;
     }
 
-    public function test_courier_signs_in_to_the_board_and_cannot_open_the_back_office(): void
+    public function test_courier_signs_in_at_delivery_and_never_reaches_the_admin(): void
     {
         $courier = Admin::factory()->courier()->create(['username' => 'bat', 'password' => 'courier-pass-1']);
-        $this->post('/admin/login', ['username' => 'bat', 'password' => 'courier-pass-1'])->assertRedirect('/admin/deliveries');
-        foreach (['/admin', '/admin/orders', '/admin/customers', '/admin/products', '/admin/couriers'] as $url) {
-            $this->get($url)->assertRedirect('/admin/deliveries');
-        }
-        $this->get('/admin/deliveries')->assertOk()->assertSee('Миний хүргэлтүүд')->assertDontSee('Хяналтын самбар')->assertDontSee('Бүтээгдэхүүн хайх');
-        $this->assertTrue($courier->isCourier());
+        $this->get('/delivery')->assertRedirect('/delivery/login');
+        $this->post('/admin/login', ['username' => 'bat', 'password' => 'courier-pass-1'])->assertSessionHasErrors('username');
+        $this->assertGuest('admin');
+        $this->post('/delivery/login', ['username' => 'bat', 'password' => 'courier-pass-1'])->assertRedirect('/delivery');
+        $this->assertAuthenticatedAs($courier, 'courier');
+        $this->get('/delivery')->assertOk()->assertSee('Миний хүргэлтүүд')->assertDontSee('Хяналтын самбар');
+        $this->get('/admin')->assertRedirect('/admin/login');
+        // An admin cannot sign in to the courier site either.
+        $this->post('/delivery/logout')->assertRedirect('/delivery/login');
+        Admin::factory()->create(['username' => 'boss', 'password' => 'admin-pass-12']);
+        $this->post('/delivery/login', ['username' => 'boss', 'password' => 'admin-pass-12'])->assertSessionHasErrors('username');
     }
 
     public function test_board_shows_only_items_address_and_phone_after_claiming(): void
     {
         $order = $this->paidOrder();
-        $this->actingAs(Admin::factory()->courier()->create(), 'admin');
+        $this->actingAs(Admin::factory()->courier()->create(), 'courier');
 
-        $pool = $this->get('/admin/deliveries')->assertOk()->assertSee($order->order_number)->assertSee('СБД 8-р хороо')->assertSee('Даралт хэмжигч');
+        $pool = $this->get('/delivery')->assertOk()->assertSee($order->order_number)->assertSee('СБД 8-р хороо')->assertSee('Даралт хэмжигч');
         foreach (['Нууц Нэр', '99112233', '777,000', 'Нууц тэмдэглэл'] as $private) {
             $pool->assertDontSee($private);
         }
-        $this->post('/admin/deliveries/'.$order->id.'/claim')->assertRedirect('/admin/deliveries');
-        $mine = $this->get('/admin/deliveries')->assertSee('tel:+97699112233', false)->assertSee('Хүргэлтэд гарлаа');
+        $this->post('/delivery/'.$order->id.'/claim')->assertRedirect('/delivery');
+        $mine = $this->get('/delivery')->assertSee('tel:+97699112233', false)->assertSee('Хүргэлтэд гарлаа');
         foreach (['Нууц Нэр', '777,000', 'Нууц тэмдэглэл'] as $private) {
             $mine->assertDontSee($private);
         }
@@ -50,12 +55,12 @@ class CourierDeliveryTest extends TestCase
     {
         $order = $this->paidOrder();
         [$first, $second] = Admin::factory()->courier()->count(2)->create();
-        $this->actingAs($first, 'admin')->post('/admin/deliveries/'.$order->id.'/claim');
-        $this->actingAs($second, 'admin')->post('/admin/deliveries/'.$order->id.'/claim')->assertSessionHasErrors('delivery');
+        $this->actingAs($first, 'courier')->post('/delivery/'.$order->id.'/claim');
+        $this->actingAs($second, 'courier')->post('/delivery/'.$order->id.'/claim')->assertSessionHasErrors('delivery');
         $this->assertSame($first->id, $order->fresh()->courier_id);
         // The second courier cannot move or release it either.
-        $this->post('/admin/deliveries/'.$order->id.'/ship')->assertSessionHasErrors('delivery');
-        $this->post('/admin/deliveries/'.$order->id.'/release')->assertSessionHasErrors('delivery');
+        $this->post('/delivery/'.$order->id.'/ship')->assertSessionHasErrors('delivery');
+        $this->post('/delivery/'.$order->id.'/release')->assertSessionHasErrors('delivery');
         $this->assertSame('confirmed', $order->fresh()->order_status->value);
     }
 
@@ -63,9 +68,9 @@ class CourierDeliveryTest extends TestCase
     {
         $unpaid = $this->paidOrder(['payment_status' => 'pending']);
         $flagged = $this->paidOrder(['attention_reason' => 'stock_shortage']);
-        $this->actingAs(Admin::factory()->courier()->create(), 'admin');
-        $this->get('/admin/deliveries')->assertDontSee($unpaid->order_number)->assertDontSee($flagged->order_number);
-        $this->post('/admin/deliveries/'.$unpaid->id.'/claim')->assertSessionHasErrors('delivery');
+        $this->actingAs(Admin::factory()->courier()->create(), 'courier');
+        $this->get('/delivery')->assertDontSee($unpaid->order_number)->assertDontSee($flagged->order_number);
+        $this->post('/delivery/'.$unpaid->id.'/claim')->assertSessionHasErrors('delivery');
     }
 
     public function test_ship_then_deliver_updates_the_customer_progress(): void
@@ -73,17 +78,17 @@ class CourierDeliveryTest extends TestCase
         $customer = User::factory()->create();
         $order = $this->paidOrder(['user_id' => $customer->id]);
         $courier = Admin::factory()->courier()->create();
-        $this->actingAs($courier, 'admin');
-        $this->post('/admin/deliveries/'.$order->id.'/claim');
-        $this->post('/admin/deliveries/'.$order->id.'/deliver')->assertSessionHasErrors('delivery');
-        $this->post('/admin/deliveries/'.$order->id.'/ship')->assertRedirect();
+        $this->actingAs($courier, 'courier');
+        $this->post('/delivery/'.$order->id.'/claim');
+        $this->post('/delivery/'.$order->id.'/deliver')->assertSessionHasErrors('delivery');
+        $this->post('/delivery/'.$order->id.'/ship')->assertRedirect();
         $this->assertSame('shipped', $order->fresh()->order_status->value);
         $this->assertNotNull($order->fresh()->shipped_at);
-        $this->post('/admin/deliveries/'.$order->id.'/release')->assertSessionHasErrors('delivery');
-        $this->post('/admin/deliveries/'.$order->id.'/deliver')->assertRedirect();
+        $this->post('/delivery/'.$order->id.'/release')->assertSessionHasErrors('delivery');
+        $this->post('/delivery/'.$order->id.'/deliver')->assertRedirect();
         $this->assertSame('delivered', $order->fresh()->order_status->value);
         $this->assertNotNull($order->fresh()->delivered_at);
-        $this->get('/admin/deliveries')->assertSee('Өнөөдөр хүргэсэн');
+        $this->get('/delivery')->assertSee('Өнөөдөр хүргэсэн');
 
         $this->actingAs($customer, 'web')->get('/orders/'.$order->order_number.'/success')->assertSee('Хүргэлтийн явц: Хүргэгдсэн');
     }
@@ -91,11 +96,32 @@ class CourierDeliveryTest extends TestCase
     public function test_release_returns_the_order_to_the_pool(): void
     {
         $order = $this->paidOrder();
-        $this->actingAs(Admin::factory()->courier()->create(), 'admin');
-        $this->post('/admin/deliveries/'.$order->id.'/claim');
-        $this->post('/admin/deliveries/'.$order->id.'/release')->assertRedirect();
+        $this->actingAs(Admin::factory()->courier()->create(), 'courier');
+        $this->post('/delivery/'.$order->id.'/claim');
+        $this->post('/delivery/'.$order->id.'/release')->assertRedirect();
         $this->assertNull($order->fresh()->courier_id);
-        $this->actingAs(Admin::factory()->courier()->create(), 'admin')->post('/admin/deliveries/'.$order->id.'/claim')->assertSessionHasNoErrors();
+        $this->actingAs(Admin::factory()->courier()->create(), 'courier')->post('/delivery/'.$order->id.'/claim')->assertSessionHasNoErrors();
+    }
+
+    public function test_admin_watches_and_confirms_deliveries_but_cannot_deliver(): void
+    {
+        $order = $this->paidOrder();
+        $courier = Admin::factory()->courier()->create(['name' => 'Бат хүргэгч']);
+        $this->actingAs($courier, 'courier');
+        foreach (['claim', 'ship', 'deliver'] as $step) {
+            $this->post('/delivery/'.$order->id.'/'.$step)->assertSessionHasNoErrors();
+        }
+
+        $admin = Admin::factory()->create(['name' => 'Ерөнхий админ']);
+        $this->actingAs($admin, 'admin');
+        $this->get('/admin/deliveries')->assertOk()->assertSee($order->order_number)->assertSee('Бат хүргэгч')->assertSee('Баталгаажуулах');
+        $this->post('/admin/deliveries/'.$order->id.'/claim')->assertNotFound();
+        $this->post('/admin/deliveries/'.$order->id.'/confirm')->assertRedirect();
+        $this->assertSame($admin->id, $order->fresh()->delivery_confirmed_by);
+        $this->assertNotNull($order->fresh()->delivery_confirmed_at);
+        $this->post('/admin/deliveries/'.$order->id.'/confirm')->assertSessionHasErrors('delivery');
+        $this->get('/admin/deliveries?view=confirmed')->assertSee('✓ Ерөнхий админ');
+        $this->get('/admin/deliveries?view=bogus')->assertSessionHasErrors('view');
     }
 
     public function test_admin_manages_couriers_and_blocking_frees_their_orders(): void
@@ -114,7 +140,6 @@ class CourierDeliveryTest extends TestCase
         $this->assertNull($order->fresh()->courier_id);
         $this->get('/admin/orders/'.$order->id)->assertOk()->assertSee('Хүргэгч: Аваагүй');
 
-        auth('admin')->logout();
-        $this->post('/admin/login', ['username' => 'bat.courier', 'password' => 'courier-pass-1'])->assertSessionHasErrors('username');
+        $this->post('/delivery/login', ['username' => 'bat.courier', 'password' => 'courier-pass-1'])->assertSessionHasErrors('username');
     }
 }

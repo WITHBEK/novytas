@@ -1,58 +1,37 @@
 @extends('admin.layouts.app')
 @section('title', 'Хүргэлт')
-@section('title_count', $mine->count())
-@section('actions')<a class="button secondary topbar-add" href="{{ route('admin.deliveries.index') }}" aria-label="Шинэчлэх"><span aria-hidden="true">↻</span><span class="topbar-add-label">Шинэчлэх</span></a>@endsection
+@section('title_count', $counts['confirm'])
 @section('content')
-@php
-    $mapUrl = fn ($address) => 'https://www.google.com/maps/search/?'.http_build_query(['api' => 1, 'query' => $address.', Улаанбаатар']);
-    $phoneText = fn ($phone) => preg_replace('/^\+976(\d{4})(\d{4})$/', '$1 $2', $phone);
-@endphp
-
-<section class="delivery-section" aria-labelledby="mine-title">
-    <h2 id="mine-title">Миний хүргэлтүүд <span class="muted">{{ $mine->count() }}</span></h2>
-    @forelse($mine as $order)
-        @php($out = $order->order_status === \App\OrderStatus::Shipped)
-        <article @class(['delivery-card', 'is-out' => $out])>
-            <header><strong>{{ $order->order_number }}</strong><span @class(['badge', 'info' => $out, 'pending' => ! $out])>{{ $out ? 'Хүргэлтэд гарсан' : 'Авсан' }}</span></header>
-            <div class="delivery-address"><x-admin.icon name="pin" /><div><p>{{ $order->delivery_address }}</p><a href="{{ $mapUrl($order->delivery_address) }}" target="_blank" rel="noopener">Газрын зурагт нээх ↗</a></div></div>
-            <a class="button secondary delivery-call" href="tel:{{ $order->phone }}"><x-admin.icon name="phone" />Залгах · {{ $phoneText($order->phone) }}</a>
-            <ul class="delivery-items">@foreach($order->items as $item)<li><span>{{ $item->product_name }}</span><b>× {{ $item->quantity }}</b></li>@endforeach</ul>
-            <div class="delivery-actions">
-                @if($out)
-                    <form method="POST" action="{{ route('admin.deliveries.deliver', $order->id) }}" data-confirm="{{ $order->order_number }} захиалгыг хүлээлгэн өгсөн үү?" data-confirm-label="Хүргэсэн">@csrf<button type="submit">✓ Хүргэсэн</button></form>
+<nav class="sheet-tabs" aria-label="Хүргэлтийн шүүлтүүр">
+    @foreach(\App\Http\Controllers\Admin\DeliveryController::VIEWS as $key => $label)
+        <a href="{{ route('admin.deliveries.index', ['view' => $key]) }}" @class(['active' => $view === $key]) @if($view === $key) aria-current="page" @endif>{{ $label }} <span>{{ $counts[$key] }}</span></a>
+    @endforeach
+</nav>
+<x-sheet :columns="['Захиалга', 'Хаяг', 'Хүлээн авагч', 'Бараа', 'Хүргэгч', 'Төлөв', 'Авсан', 'Гарсан', 'Хүргэсэн', 'Баталгаажуулалт']" :rows="$orders->count()"
+    :empty="match ($view) { 'confirm' => 'Баталгаажуулах хүргэлт алга.', 'active' => 'Одоо хүргэж буй захиалга алга.', 'waiting' => 'Хүргэгч хүлээж буй захиалга алга.', default => 'Баталгаажсан хүргэлт алга.' }">
+    @foreach($orders as $order)
+        <tr>
+            <th scope="row" class="sheet-rownum">{{ $orders->firstItem() + $loop->index }}</th>
+            <td class="nowrap"><a href="{{ route('admin.orders.show', $order->id) }}"><strong>{{ $order->order_number }}</strong></a></td>
+            <td class="sheet-wide">{{ $order->delivery_address }}</td>
+            <td class="nowrap">{{ $order->customer_name }}<small>{{ $order->phone }}</small></td>
+            <td>@foreach($order->items as $item)<div class="sheet-item"><span>{{ $item->product_name }}</span><b>× {{ $item->quantity }}</b></div>@endforeach</td>
+            <td class="nowrap">{{ $order->courier?->name ?? '—' }}</td>
+            <td class="nowrap"><x-admin.status :value="$order->order_status" /></td>
+            <td class="nowrap num">{{ $order->claimed_at?->format('m.d H:i') ?? '—' }}</td>
+            <td class="nowrap num">{{ $order->shipped_at?->format('m.d H:i') ?? '—' }}</td>
+            <td class="nowrap num">{{ $order->delivered_at?->format('m.d H:i') ?? '—' }}</td>
+            <td class="sheet-actions">
+                @if($order->delivery_confirmed_at)
+                    <span class="badge good">✓ {{ $order->deliveryConfirmer?->name ?? 'Баталгаажсан' }}</span><small>{{ $order->delivery_confirmed_at->format('m.d H:i') }}</small>
+                @elseif($order->order_status === \App\OrderStatus::Delivered)
+                    <form method="POST" action="{{ route('admin.deliveries.confirm', $order->id) }}" data-confirm="{{ $order->order_number }} хүргэлтийг баталгаажуулах уу?" data-confirm-label="Баталгаажуулах">@csrf<button type="submit" class="small">Баталгаажуулах</button></form>
                 @else
-                    <form method="POST" action="{{ route('admin.deliveries.ship', $order->id) }}">@csrf<button type="submit"><x-admin.icon name="truck" />Хүргэлтэд гарлаа</button></form>
-                    <form method="POST" action="{{ route('admin.deliveries.release', $order->id) }}" data-confirm="Захиалгыг буцааж бусад хүргэгчид шилжүүлэх үү?" data-confirm-label="Буцаах">@csrf<button type="submit" class="secondary">Буцаах</button></form>
+                    <span class="muted">—</span>
                 @endif
-            </div>
-        </article>
-    @empty
-        <p class="delivery-empty">Танд одоогоор хүргэх захиалга алга. Доорх жагсаалтаас захиалга аваарай.</p>
-    @endforelse
-</section>
-
-<section class="delivery-section" aria-labelledby="pool-title">
-    <h2 id="pool-title">Хүлээгдэж буй захиалгууд <span class="muted">{{ $available->count() }}</span></h2>
-    @forelse($available as $order)
-        <article class="delivery-card">
-            <header><strong>{{ $order->order_number }}</strong></header>
-            <div class="delivery-address"><x-admin.icon name="pin" /><div><p>{{ $order->delivery_address }}</p></div></div>
-            <ul class="delivery-items">@foreach($order->items as $item)<li><span>{{ $item->product_name }}</span><b>× {{ $item->quantity }}</b></li>@endforeach</ul>
-            <div class="delivery-actions"><form method="POST" action="{{ route('admin.deliveries.claim', $order->id) }}">@csrf<button type="submit">Авах</button></form></div>
-        </article>
-    @empty
-        <p class="delivery-empty">Хүргэх захиалга одоогоор алга.</p>
-    @endforelse
-</section>
-
-@if($deliveredToday->isNotEmpty())
-<section class="delivery-section" aria-labelledby="done-title">
-    <h2 id="done-title">Өнөөдөр хүргэсэн <span class="muted">{{ $deliveredToday->count() }}</span></h2>
-    <ul class="delivery-done">
-        @foreach($deliveredToday as $order)
-            <li><strong>{{ $order->order_number }}</strong><span>{{ $order->delivery_address }}</span><time>{{ $order->delivered_at->format('H:i') }}</time></li>
-        @endforeach
-    </ul>
-</section>
-@endif
+            </td>
+        </tr>
+    @endforeach
+</x-sheet>
+<x-admin.pagination :items="$orders" />
 @endsection

@@ -40,6 +40,8 @@ return [
 
     'guards' => [
         'admin' => ['driver' => 'session', 'provider' => 'admins'],
+        // Couriers are staff rows with role=courier; they sign in only at /delivery.
+        'courier' => ['driver' => 'session', 'provider' => 'admins'],
         'web' => [
             'driver' => 'session',
             'provider' => 'users',
