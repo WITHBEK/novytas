@@ -21,6 +21,9 @@ class ProductController extends Controller
                 foreach (['name_mn', 'name_en', 'sku', 'model'] as $column) {
                     $search->orWhereRaw("$column LIKE ? ESCAPE '!'", [$term]);
                 }
+                // Also match the brand ("happy noz") and specification values such as ingredients ("цагаан гаа").
+                $search->orWhereHas('brand', fn ($brand) => $brand->whereRaw("name LIKE ? ESCAPE '!'", [$term]))
+                    ->orWhereHas('specifications', fn ($spec) => $spec->whereRaw("value_mn LIKE ? ESCAPE '!'", [$term])->orWhereRaw("value_en LIKE ? ESCAPE '!'", [$term]));
             });
         }
         if ($category = ($filters['category'] ?? null)) {

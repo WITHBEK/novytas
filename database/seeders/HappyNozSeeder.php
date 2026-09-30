@@ -10,8 +10,8 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Happy Noz children's nose patches: one product per type so customers pick the type and stock is
- * tracked per type. Safe to run again (matched by SKU). Products stay hidden until staff set the
- * price, stock and photos in the admin and switch them on.
+ * tracked per type. Safe to run again (matched by SKU). Products start hidden, with an illustration,
+ * until staff set the real price, stock and photos in the admin and switch them on.
  *
  *   php artisan db:seed --class=HappyNozSeeder
  */
@@ -22,6 +22,9 @@ class HappyNozSeeder extends Seeder
     private const INGREDIENTS = "Байгалийн цэвэр найрлага:\n• Улаан сонгино (Red Onion) — хамрын хавдрыг бууруулж, амьсгалын сувгийг чөлөөлнө.\n• Эвкалипт (Eucalyptus) — амьсгалын замыг цэвэрлэж, сэргээнэ.\n• Нана гаа (Peppermint) — харшлын шинж тэмдгийг намдааж, таатай мэдрэмж өгнө.\n• Лаванда (Lavender) — хүүхдийг тайвшруулж, гүн тайван унтахад тусална.";
 
     private const USAGE = "Хэрэглэх заавар:\n1. Наалтыг уутнаас нь гаргана.\n2. Арын хамгаалалтын цаасыг хуулж, хүүхдийн хувцас, тэргэнцэр эсвэл орон дээр наана.\n3. Арьсанд шууд наахгүй.\n4. Нэг наалт 12 цагийн турш үйлчилнэ.";
+
+    /** Illustrations in public/images/happynoz, used until staff upload real photos. */
+    private const IMAGES = ['HN-ORIGINAL' => 'original', 'HN-ANTIBAC' => 'antibac', 'HN-ANTIVIRUS' => 'antivirus', 'HN-DETOX' => 'detox', 'HN-ANTICOUGH' => 'anticough'];
 
     /** [sku, type, color, use, main ingredient (mn), main ingredient (en)] */
     private const TYPES = [
@@ -56,6 +59,9 @@ class HappyNozSeeder extends Seeder
                     $product->fill(['price' => 0, 'stock_quantity' => 0, 'is_active' => false, 'is_featured' => false]);
                 }
                 $product->save();
+                if (! $product->images()->exists()) {
+                    $product->images()->create(['path' => 'images/happynoz/'.self::IMAGES[$sku].'.svg', 'alt_mn' => "Happy Noz {$type} хамрын наалт, 6 ширхэгтэй хайрцаг", 'is_primary' => true, 'sort_order' => 0]);
+                }
                 $product->specifications()->delete();
                 $product->specifications()->createMany(collect([
                     ['Төрөл', "{$type} · {$color}"],
