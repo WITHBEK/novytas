@@ -22,7 +22,10 @@
         <form method="POST" action="{{ route('cart.store') }}" class="detail-cart-form">@csrf<input type="hidden" name="product_id" value="{{ $product->id }}"><label for="product-quantity">Тоо ширхэг</label><div class="detail-cart-row"><div class="quantity-control"><button type="button" data-quantity-step="-1" aria-label="Тоо ширхэг хасах" @disabled(!$product->purchasable)><x-icon name="minus" /></button><input id="product-quantity" name="quantity" type="number" min="1" max="{{ min(99, max(1, $product->stock_quantity)) }}" value="1" inputmode="numeric" @disabled(!$product->purchasable)><button type="button" data-quantity-step="1" aria-label="Тоо ширхэг нэмэх" @disabled(!$product->purchasable)><x-icon name="plus" /></button></div><button class="button button-primary" type="submit" @disabled(!$product->purchasable)><x-icon name="cart" /> {{ $product->purchasable ? 'Сагсанд хийх' : ($product->price > 0 ? 'Нөөц дууссан' : 'Үнэ лавлана уу') }}</button></div></form>
         <div class="product-assurances"><p><x-icon name="shield" /> Бүртгэл үүсгэхгүйгээр сагслах боломжтой</p><p><x-icon name="truck" /> Хүргэлтийн нөхцөлийг тусад нь тохирно</p></div><a class="text-link" href="{{ route('contact') }}">Энэ бүтээгдэхүүний талаар асуух <x-icon name="arrow" /></a></div>
     </div>
-    <div class="product-details-bottom"><section><span class="eyebrow">БҮТЭЭГДЭХҮҮНИЙ ТУХАЙ</span><h2>Дэлгэрэнгүй мэдээлэл</h2><div class="prose-text">{{ $product->description ?: 'Дэлгэрэнгүй мэдээлэл авах бол бидэнтэй холбогдоорой.' }}</div></section>                        @if ($product->specifications->isNotEmpty())
+    <div class="product-details-bottom">
+        <section><span class="eyebrow">БҮТЭЭГДЭХҮҮНИЙ ТУХАЙ</span><h2>Дэлгэрэнгүй мэдээлэл</h2><div class="prose-text">{{ $product->description ?: 'Дэлгэрэнгүй мэдээлэл авах бол бидэнтэй холбогдоорой.' }}</div></section>
+        <div class="product-side">
+            @if ($product->specifications->isNotEmpty())
                 <section><span class="eyebrow">ТЕХНИКИЙН МЭДЭЭЛЭЛ</span>
                     <h2>Үзүүлэлтүүд</h2>
                     <dl class="specifications">
@@ -35,13 +38,14 @@
                     </dl>
                 </section>
             @endif
+            @if ($product->brand?->description_mn || $product->brand?->description_en)
+                <section class="brand-about"><span class="eyebrow">БРЭНДИЙН ТУХАЙ</span>
+                    <h2>@if($product->brand->logo_path)<img src="{{ asset($product->brand->logo_path) }}" alt="" width="56" height="44" loading="lazy">@endif{{ $product->brand->name }}</h2>
+                    <p class="prose-text">{{ $product->brand->description_mn ?: $product->brand->description_en }}</p>
+                </section>
+            @endif
         </div>
-        @if ($product->brand?->description_mn || $product->brand?->description_en)
-            <section class="section">
-                <h2>{{ $product->brand->name }}</h2>
-                <p class="prose-text">{{ $product->brand->description_mn ?: $product->brand->description_en }}</p>
-            </section>
-        @endif
+    </div>
     @if($related->isNotEmpty())<section class="section"><div class="section-heading"><div><span class="eyebrow">МӨН СОНИРХОЖ БОЛОХ</span><h2>Төстэй бүтээгдэхүүн</h2></div><a class="text-link" href="{{ route('products.index', ['category' => $product->category->slug]) }}">Ангилал үзэх <x-icon name="arrow" /></a></div><div class="product-grid">@foreach($related as $relatedProduct)<x-product-card :product="$relatedProduct" />@endforeach</div></section>@endif
 </div>
 @endsection

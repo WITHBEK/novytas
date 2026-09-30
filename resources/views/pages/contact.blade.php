@@ -3,7 +3,7 @@
 @section('description', 'Новитас ХХК-тай холбогдох: утас, имэйл, хаяг, байршил. Эмнэлгийн тоног төхөөрөмж, эм, эмнэлгийн хэрэгслийн нийлүүлэлт.')
 @section('content')
 @php($phones = config('storefront.phones'))
-<div class="page-heading"><div class="container"><x-breadcrumb :items="['Холбоо барих' => null]" /><span class="eyebrow">ЯРИЛЦАХААС ЭХЭЛЦГЭЭЕ</span><h1>Бид танд туслахад бэлэн.</h1><p>Эмнэлгийн тоног төхөөрөмж, эм, эмнэлгийн хэрэгслийн нийлүүлэлт болон хамтын ажиллагааны талаар бидэнтэй холбогдоорой.</p></div></div>
+<div class="page-heading"><div class="container"><x-breadcrumb :items="['Холбоо барих' => null]" /><span class="eyebrow">ЯРИЛЦАХААС ЭХЭЛЦГЭЭЕ</span><h1>Бид танд туслахад бэлэн</h1><p>Эмнэлгийн тоног төхөөрөмж, эм, эмнэлгийн хэрэгслийн нийлүүлэлт болон хамтын ажиллагааны талаар бидэнтэй холбогдоорой.</p></div></div>
 <section class="container section contact-layout">
     <div class="contact-card">
         <h2>Холбоо барих мэдээлэл</h2>

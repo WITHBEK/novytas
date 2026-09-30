@@ -267,3 +267,19 @@
 @keyframes brand-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media(max-width:700px){.brand-set{gap:44px;padding-right:44px}.brand-set a{font-size:17px;min-height:48px}.brand-set img{max-height:42px}}
 @media(prefers-reduced-motion:reduce){.brand-marquee{-webkit-mask-image:none;mask-image:none}.brand-track{animation:none;width:auto;justify-content:center}.brand-set{flex-wrap:wrap;justify-content:center;gap:24px 40px;padding:0}.brand-set[aria-hidden=true],.brand-set a[aria-hidden=true]{display:none}}
+.product-side{display:grid;gap:40px;align-content:start;min-width:0}
+.brand-about{padding:24px;border:1px solid var(--s-line);border-radius:7px;background:var(--s-f1f9f2)}
+.brand-about h2{display:flex;align-items:center;gap:12px;margin-bottom:14px!important;font-size:20px!important}
+.brand-about img{width:56px;height:44px;object-fit:contain}
+.brand-about .prose-text{line-height:1.85}
+.map-frame-wrap{position:relative;min-width:0;border-left:1px solid var(--s-line);background:var(--s-f1f9f2)}
+.map-frame-wrap .map-frame{position:relative;z-index:1;border-left:0;background:transparent}
+.map-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--t-muted);font-size:13px;animation:map-pulse 1.6s ease-in-out infinite}
+.map-loading .icon{width:18px;height:18px;color:var(--t-green)}
+@keyframes map-pulse{50%{opacity:.45}}
+@media(max-width:900px){.map-frame-wrap{border-left:0;border-top:1px solid var(--s-line)}}
+@media(prefers-reduced-motion:reduce){.map-loading{animation:none}}
+/* Keep the pulsing placeholder visible until Google's blank white frame has content; show it anyway after 4s. */
+.map-frame-wrap .map-frame{opacity:0;animation:map-reveal .3s ease 4s forwards;transition:opacity .3s ease}
+.map-frame-wrap .map-frame.is-loaded{opacity:1;animation:none}
+@keyframes map-reveal{to{opacity:1}}

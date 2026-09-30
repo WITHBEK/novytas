@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Бүтээгдэхүүн — NOVYTAS')
 @section('content')
-<div class="page-heading"><div class="container"><x-breadcrumb :items="['Бүтээгдэхүүн' => null]" /><span class="eyebrow">NOVYTAS КАТАЛОГ</span><h1>Танд тохирох зөв сонголт.</h1><p>Эмнэлгийн тоног төхөөрөмж, эрүүл мэндийн бүтээгдэхүүнтэй танилцаарай.</p></div></div>
+<div class="page-heading"><div class="container"><x-breadcrumb :items="['Бүтээгдэхүүн' => null]" /><span class="eyebrow">NOVYTAS КАТАЛОГ</span><h1>Танд тохирох зөв сонголт</h1><p>Эмнэлгийн тоног төхөөрөмж, эрүүл мэндийн бүтээгдэхүүнтэй танилцаарай.</p></div></div>
 <div class="container catalog-layout section">
     <aside class="catalog-sidebar">
         <details class="filters" open><summary><span><x-icon name="filter" /> Шүүлтүүр</span><x-icon name="plus" /></summary>
@@ -21,7 +21,7 @@
         <form action="{{ route('products.index') }}" class="catalog-search search-form"><label class="sr-only" for="catalog-search">Нэр, загвар эсвэл кодоор хайх</label><x-icon name="search" /><input id="catalog-search" type="search" name="q" maxlength="100" value="{{ $filters['q'] ?? '' }}" placeholder="Бүтээгдэхүүний нэр, загвар, кодоор хайх...">@foreach(collect($filters)->except(['q','page']) as $key => $value)@if($value !== null)<input type="hidden" name="{{ $key }}" value="{{ $value }}">@endif @endforeach<button type="submit">Хайх</button></form>
         <div class="catalog-toolbar">                <p><strong>{{ $products->total() }}</strong> бүтээгдэхүүн @if (filled($filters['q'] ?? null))<span> · “{{ $filters['q'] }}”</span>@endif</p><form method="GET" action="{{ route('products.index') }}" class="sort-form">@foreach(collect($filters)->except(['sort','page']) as $key => $value)@if($value !== null)<input type="hidden" name="{{ $key }}" value="{{ $value }}">@endif @endforeach<label for="sort">Эрэмбэ:</label><select id="sort" name="sort" data-auto-submit>                        @foreach (['default' => 'Үндсэн эрэмбэ', 'newest' => 'Шинэ эхэндээ', 'price_asc' => 'Үнэ: багаас их', 'price_desc' => 'Үнэ: ихээс бага', 'name_asc' => 'Нэрээр'] as $value => $label)
                             <option value="{{ $value }}" @selected(($filters['sort'] ?? 'default') === $value || ($value === 'name_asc' && ($filters['sort'] ?? '') === 'name'))>{{ $label }}</option>@endforeach</select><button class="sort-submit" type="submit">Сонгох</button></form></div>
-        <div class="product-grid catalog-grid">@forelse($products as $product)                <x-product-card :product="$product" />@empty<x-empty-state title="Таны хайлтад тохирох бүтээгдэхүүн олдсонгүй." :href="route('products.index')" label="Шүүлтүүр цэвэрлэх" />@endforelse</div>
+        <div class="product-grid catalog-grid">@forelse($products as $product)                <x-product-card :product="$product" />@empty<x-empty-state title="Таны хайлтад тохирох бүтээгдэхүүн олдсонгүй" :href="route('products.index')" label="Шүүлтүүр цэвэрлэх" />@endforelse</div>
         @if($products->hasPages())<nav class="pagination" aria-label="Каталогийн хуудас">@if($products->onFirstPage())<span aria-disabled="true">← Өмнөх</span>@else<a href="{{ $products->previousPageUrl() }}" rel="prev">← Өмнөх</a>@endif<span>{{ $products->currentPage() }} / {{ $products->lastPage() }}</span>@if($products->hasMorePages())<a href="{{ $products->nextPageUrl() }}" rel="next">Дараах →</a>@else<span aria-disabled="true">Дараах →</span>@endif</nav>@endif
     </div>
 </div>

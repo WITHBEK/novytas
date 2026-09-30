@@ -15,6 +15,7 @@
     @hasSection('og_image')<meta property="og:image" content="@yield('og_image')">@endif
     <link rel="icon" href="{{ asset('images/favicon-64.png') }}" type="image/png">
     @include('partials.theme-init')
+    @stack('head')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
