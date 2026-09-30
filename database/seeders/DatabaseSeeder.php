@@ -14,6 +14,10 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call(CatalogDemoSeeder::class);
+        // Demo catalog is for local development only; production gets the real Happy Noz range.
+        if (app()->environment('local', 'testing')) {
+            $this->call(CatalogDemoSeeder::class);
+        }
+        $this->call(HappyNozSeeder::class);
     }
 }
