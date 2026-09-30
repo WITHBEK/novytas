@@ -9,6 +9,7 @@ use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\PostTooLargeException;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
@@ -31,6 +32,10 @@ return Application::configure(basePath: dirname(__DIR__))
                 $status = $exception instanceof HttpExceptionInterface ? $exception->getStatusCode() : 503;
 
                 return response()->json(['message' => 'Callback could not be processed'], $status);
+            }
+            if ($exception instanceof PostTooLargeException && $request->is('admin/*') && ! $request->expectsJson()) {
+                // PHP dropped the whole form (post_max_size), so there is nothing to keep but a clear message.
+                return back()->withErrors(['images' => 'Сонгосон зургууд нийлээд хэт том байна. Цөөн зураг сонгох эсвэл зургийн хэмжээг багасгаад дахин оролдоно уу.']);
             }
             if (! $request->is('admin', 'admin/*', 'checkout', 'payment/*', 'orders/*') || $exception instanceof ValidationException
                 || $exception instanceof AuthenticationException) {

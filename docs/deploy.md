@@ -5,6 +5,9 @@
 - PHP 8.3 (extensions: `pdo_mysql`, `mbstring`, `gd`, `intl`, `bcmath`, `curl`, `fileinfo`)
 - MySQL 8, Composer 2, Node 20+
 - HTTPS-тэй домэйн (жишээ нь `novytas.mn`). QPay callback болон Google нэвтрэлт HTTPS шаарддаг.
+- Admin-аас зураг оруулахад (зураг тус бүр 10MB, нэг дор 10 хүртэл):
+  - `php.ini`: `upload_max_filesize = 12M`, `post_max_size = 128M`, `memory_limit = 256M`, мөн `upload_tmp_dir` бичих эрхтэй хавтас байх.
+  - Nginx: `client_max_body_size 128m;` (эсвэл Apache: `LimitRequestBody 134217728`).
 
 ## 2. Код суулгах
 
