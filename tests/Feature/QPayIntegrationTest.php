@@ -34,7 +34,7 @@ class QPayIntegrationTest extends TestCase
         config(['payments.driver' => 'qpay', 'payments.qpay.environment' => 'sandbox',
             'payments.qpay.base_url' => self::BASE, 'payments.qpay.client_id' => 'test-client',
             'payments.qpay.client_secret' => 'test-secret', 'payments.qpay.invoice_code' => 'TEST_INVOICE',
-            'payments.qpay.callback_url' => 'https://dev.novytasllc.com/payments/qpay/callback']);
+            'payments.qpay.callback_url' => 'https://novytasllc.com/payments/qpay/callback']);
         Cache::flush();
         Http::preventStrayRequests();
     }

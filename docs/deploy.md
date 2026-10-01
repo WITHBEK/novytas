@@ -16,7 +16,7 @@ cd /var/www/novytas && sudo -u www-data php artisan admin:create
 
 - PHP 8.3 (extensions: `pdo_mysql`, `mbstring`, `gd`, `intl`, `bcmath`, `curl`, `fileinfo`)
 - MySQL 8, Composer 2, Node 20+
-- HTTPS-тэй домэйн (жишээ нь `novytas.mn`). QPay callback болон Google нэвтрэлт HTTPS шаарддаг.
+- HTTPS-тэй домэйн (жишээ нь `novytasllc.com`). QPay callback болон Google нэвтрэлт HTTPS шаарддаг.
 - Admin-аас зураг оруулахад (зураг тус бүр 10MB, нэг дор 10 хүртэл):
   - `php.ini`: `upload_max_filesize = 12M`, `post_max_size = 128M`, `memory_limit = 256M`, мөн `upload_tmp_dir` бичих эрхтэй хавтас байх.
   - Nginx: `client_max_body_size 128m;` (эсвэл Apache: `LimitRequestBody 134217728`).
@@ -43,7 +43,7 @@ Nginx (`/etc/nginx/sites-available/novytas`, дараа нь `sudo ln -s` хий
 ```nginx
 server {
     listen 80;
-    server_name novytas.mn www.novytas.mn;
+    server_name novytasllc.com www.novytasllc.com;
     root /var/www/novytas/public;
     index index.php;
     client_max_body_size 128m;
@@ -59,7 +59,7 @@ server {
 
 ```bash
 sudo nginx -t && sudo systemctl reload nginx
-sudo certbot --nginx -d novytas.mn -d www.novytas.mn   # HTTPS
+sudo certbot --nginx -d novytasllc.com -d www.novytasllc.com   # HTTPS
 ```
 
 ## 2. Код суулгах
@@ -98,7 +98,7 @@ Cron (захиалгын хугацаа дуусгах, нэхэмжлэх цу�
 ```dotenv
 APP_ENV=production
 APP_DEBUG=false
-APP_URL=https://novytas.mn
+APP_URL=https://novytasllc.com
 SESSION_ENCRYPT=true
 SESSION_SECURE_COOKIE=true
 DB_CONNECTION=mysql
@@ -107,7 +107,7 @@ DB_DATABASE=novytas
 DB_USERNAME=novytas
 DB_PASSWORD=...
 PAYMENT_DRIVER=disabled          # QPay key бэлэн болмогц qpay болгоно (docs/qpay-go-live.md)
-QPAY_CALLBACK_URL=https://novytas.mn/payments/qpay/callback
+QPAY_CALLBACK_URL=https://novytasllc.com/payments/qpay/callback
 ```
 
 `.env`-ийг өөрчлөх бүрдээ `php artisan config:cache` ажиллуулна.
@@ -120,11 +120,11 @@ QPAY_CALLBACK_URL=https://novytas.mn/payments/qpay/callback
 
 1. [Google Cloud Console](https://console.cloud.google.com) → **APIs & Services → OAuth consent screen**
    - User type: **External**, App name: `Novytas`, support email.
-   - App domain: `https://novytas.mn`, Authorized domain: `novytas.mn`.
+   - App domain: `https://novytasllc.com`, Authorized domain: `novytasllc.com`.
    - Бүх зүйл бэлэн болмогц **Publish app** дарна. Үгүй бол зөвхөн "Test users"-т нэмсэн хүмүүс нэвтэрнэ.
 2. **Credentials → Create credentials → OAuth client ID**
    - Application type: **Web application**
-   - Authorized redirect URI: `https://novytas.mn/auth/google/callback`
+   - Authorized redirect URI: `https://novytasllc.com/auth/google/callback`
 3. Гарч ирсэн түлхүүрүүдийг `.env`-д бичнэ:
    ```dotenv
    GOOGLE_CLIENT_ID=....apps.googleusercontent.com
@@ -137,7 +137,7 @@ QPAY_CALLBACK_URL=https://novytas.mn/payments/qpay/callback
 ### Google Maps (холбоо барих хуудас)
 
 Одоо хэрэглэж буй key-ийн **Website restrictions**-д production домэйнийг нэмнэ:
-`https://novytas.mn/*`, `https://www.novytas.mn/*`.
+`https://novytasllc.com/*`, `https://www.novytasllc.com/*`.
 
 ### QPay төлбөр
 

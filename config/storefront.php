@@ -18,7 +18,7 @@ return [
     'email' => env('STORE_EMAIL', 'Novytas8383@gmail.com'),
     'address' => env('STORE_ADDRESS', 'Монгол Улс, Улаанбаатар хот, Сүхбаатар дүүрэг, 73/6-42'),
     'hours' => env('STORE_HOURS'),
-    'website' => env('STORE_WEBSITE', 'https://www.novytas.mn'),
+    'website' => env('STORE_WEBSITE', 'https://novytasllc.com'),
     'facebook' => env('STORE_FACEBOOK_URL'),
 
     'map' => [
