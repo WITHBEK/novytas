@@ -180,8 +180,8 @@ class QPayGateway implements PaymentGateway
                 try {
                     $response = $this->client()->withBasicAuth(config('payments.qpay.client_id'), config('payments.qpay.client_secret'))
                         ->post('/v2/auth/token');
-                } catch (ConnectionException) {
-                    $this->unavailable('auth_connection_failure', safeToRetry: true);
+                } catch (ConnectionException $e) {
+                    $this->unavailable('auth_connection_failure', ['error' => $this->transportError($e)], true);
                 }
                 $data = $this->json($response, '/v2/auth/token', [], true);
                 if (! is_string($data['access_token'] ?? null) || preg_match('/^[A-Za-z0-9._~+\/-]+=*$/D', $data['access_token']) !== 1
@@ -206,8 +206,8 @@ class QPayGateway implements PaymentGateway
             $token = $this->authenticate();
             try {
                 $response = $this->client()->withToken($token)->send($method, $path, $payload === [] ? [] : ['json' => $payload]);
-            } catch (ConnectionException) {
-                $this->unavailable('connection_failure', [...$context, 'endpoint' => $path]);
+            } catch (ConnectionException $e) {
+                $this->unavailable('connection_failure', [...$context, 'endpoint' => $path, 'error' => $this->transportError($e)]);
             }
             if (in_array($response->status(), [401, 403], true)) {
                 Cache::forget($this->tokenKey());
@@ -239,6 +239,12 @@ class QPayGateway implements PaymentGateway
         }
 
         return $data;
+    }
+
+    /** The cURL code and short reason only (e.g. "cURL error 28: Operation timed out"); never headers or bodies. */
+    private function transportError(ConnectionException $e): string
+    {
+        return preg_match('/cURL error \d+: [^(]{0,80}/', $e->getMessage(), $m) ? trim($m[0]) : 'connection error';
     }
 
     private function wholeAmount(mixed $amount): ?int

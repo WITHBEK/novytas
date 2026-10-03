@@ -67,6 +67,8 @@ set_env SESSION_ENCRYPT true
 set_env SESSION_SECURE_COOKIE true
 set_env QPAY_CALLBACK_URL "https://$DOMAIN/payments/qpay/callback"
 grep -qE '^PAYMENT_DRIVER=qpay' .env || set_env PAYMENT_DRIVER disabled
+# Signs callback URLs; generated once and never changed, or open invoices would stop confirming.
+grep -qE '^QPAY_CALLBACK_SECRET=.+' .env || set_env QPAY_CALLBACK_SECRET "$(openssl rand -hex 32)"
 chmod 640 .env
 
 say "6/9 Сайт бэлдэж байна (composer, npm, migrate)"

@@ -16,19 +16,26 @@ QPay Mongolia-тай merchant гэрээ байгуулсны дараа дар�
 
 ## 2. Серверийн `.env` тохиргоо
 
+Сервер дээр `nano /var/www/novytas/.env` нээж, доорх мөрүүдийг QPay-ээс ирсэн мэдээллээр бичнэ (байгаа мөрийг засна, байхгүй бол нэмнэ):
+
 ```dotenv
 PAYMENT_DRIVER=qpay
-QPAY_ENV=sandbox                      # туршиж дууссаны дараа production
-QPAY_BASE_URL=https://merchant-sandbox.qpay.mn   # production үед https://merchant.qpay.mn
-QPAY_CLIENT_ID=...
-QPAY_CLIENT_SECRET=...
-QPAY_INVOICE_CODE=...
-QPAY_CALLBACK_URL=https://novytasllc.com/payments/qpay/callback
-QPAY_CALLBACK_SECRET=                 # php -r "echo bin2hex(random_bytes(32));" гэж үүсгэнэ
-QPAY_TIMEOUT=15
+QPAY_ENV=production
+QPAY_BASE_URL=https://merchant.qpay.mn
+QPAY_CLIENT_ID=QPay-ээс ирсэн client name
+QPAY_CLIENT_SECRET=QPay-ээс ирсэн нууц үг
+QPAY_INVOICE_CODE=QPay-ээс ирсэн invoice code
 ```
 
-Дараа нь `php artisan config:cache` ажиллуулна.
+`QPAY_CALLBACK_URL` болон `QPAY_CALLBACK_SECRET`-ийг `scripts/server-setup.sh` автоматаар бичдэг. Дараа нь:
+
+```bash
+cd /var/www/novytas
+php artisan config:cache
+sudo -u www-data php artisan qpay:check
+```
+
+`qpay:check` нь 100₮-ийн туршилтын нэхэмжлэх үүсгээд шууд цуцална (мөнгө татагдахгүй, өгөгдлийн санд юу ч үлдэхгүй). Бүх мөр ✓ болвол төлбөр ажиллахад бэлэн. ✗ гарвал шалтгаан, засах аргыг нь хэлнэ. QPay sandbox (туршилтын) эрх өгсөн бол `QPAY_ENV=sandbox`, `QPAY_BASE_URL=https://merchant-sandbox.qpay.mn` гэж бичнэ.
 
 **Анхааруулга:**
 - `QPAY_CALLBACK_URL` нь **HTTPS** бөгөөд интернэтээс хандах боломжтой байх ёстой. `localhost` дээр QPay мэдэгдэл (callback) илгээж чадахгүй.

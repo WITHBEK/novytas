@@ -179,6 +179,28 @@ class QPayIntegrationTest extends TestCase
         $this->assertSame(5, $product->fresh()->stock_quantity);
     }
 
+    public function test_check_command_proves_the_keys_without_leaving_data(): void
+    {
+        Http::swap(new Factory);
+        Http::fake([
+            self::BASE.'/v2/auth/token' => Http::response(['access_token' => 'test-access-token', 'expires_in' => now()->timestamp + 3600]),
+            self::BASE.'/v2/invoice' => Http::response($this->invoiceResponse()),
+            self::BASE.'/v2/payment/check' => Http::response(['count' => 0, 'rows' => []]),
+            self::BASE.'/v2/invoice/invoice-123' => Http::response('', 200),
+        ]);
+        $this->artisan('qpay:check')->expectsOutputToContain('Туршилтын нэхэмжлэх цуцлагдлаа')->doesntExpectOutputToContain('test-secret')->assertSuccessful();
+        $this->assertDatabaseCount('orders', 0);
+        $this->assertDatabaseCount('payments', 0);
+    }
+
+    public function test_check_command_explains_wrong_keys(): void
+    {
+        Http::swap(new Factory);
+        Http::fake([self::BASE.'/v2/auth/token' => Http::response(['message' => 'nope'], 401)]);
+        $this->artisan('qpay:check')->expectsOutputToContain('Client ID эсвэл нууц үг буруу')->assertFailed();
+        $this->assertDatabaseCount('orders', 0);
+    }
+
     public function test_numeric_payment_ids_are_accepted(): void
     {
         Http::swap(new Factory);
