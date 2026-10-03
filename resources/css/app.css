@@ -283,3 +283,6 @@
 .map-frame-wrap .map-frame{opacity:0;animation:map-reveal .3s ease 4s forwards;transition:opacity .3s ease}
 .map-frame-wrap .map-frame.is-loaded{opacity:1;animation:none}
 @keyframes map-reveal{to{opacity:1}}
+.pay-check{display:grid;gap:8px;justify-items:center;margin:22px 0 6px;text-align:center}
+.pay-check .button{width:100%;max-width:360px;min-height:52px;font-size:16px}
+.pay-check small{color:var(--t-muted);font-size:12px}

@@ -38,13 +38,14 @@
                         <p>QR зураг боломжгүй байна. Банкны аппын холбоосыг ашиглана уу.</p>
                     @endif
                 </div>
+                <form method="POST" action="{{ route('payment.check',$order->order_number) }}" class="pay-check" data-lock-submit>@csrf
+                    <button class="button button-primary">Төлбөр шалгах</button>
+                    <small>Төлсөн боловч хуудас шилжихгүй байвал дарна уу.</small>
+                </form>
                 <p class="pay-live" role="status" data-payment-poll="{{ route('payment.status', $order->order_number) }}"><span class="pay-live-dot" aria-hidden="true"></span>Төлбөрийг автоматаар шалгаж байна. Төлсний дараа энэ хуудас өөрөө шинэчлэгдэнэ.</p>
             @endif
             @if(in_array($payment->metadata['invoice_state'] ?? null, ['creating', 'unknown'], true))
                 <p role="status">Нэхэмжлэхийн төлөвийг нягталж байна. Давхар төлбөр хийхгүйгээр үйлчилгээний ажилтантай холбогдоно уу.</p>
-            @endif
-            @if($payment->status==='pending' && $order->order_status !== \App\OrderStatus::Cancelled)
-                <form method="POST" action="{{ route('payment.check',$order->order_number) }}" data-lock-submit>@csrf<button class="button button-primary">Төлбөр шалгах</button></form>
             @endif
         @else<p>Нэхэмжлэх үүсээгүй байна. Төлбөрийн үйлчилгээ боломжтой болмогц дахин оролдоно уу.</p>@endif
         @if((!$payment || ($payment->metadata['invoice_state'] ?? null) === 'retryable' || (in_array($payment->status,['failed','expired']) && app(\App\Contracts\PaymentGateway::class)->canReplaceInvoice())) && $order->order_status !== \App\OrderStatus::Cancelled)
