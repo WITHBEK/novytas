@@ -201,6 +201,17 @@ class QPayIntegrationTest extends TestCase
         $this->assertDatabaseCount('orders', 0);
     }
 
+    public function test_one_tugrik_orders_get_an_invoice(): void
+    {
+        $this->fakeProvider();
+        $product = Product::factory()->create(['price' => 1, 'stock_quantity' => 5]);
+        $order = Order::factory()->create(['subtotal' => 1, 'delivery_fee' => 0, 'total' => 1]);
+        OrderItem::factory()->create(['order_id' => $order->id, 'product_id' => $product->id, 'quantity' => 1, 'unit_price' => 1, 'subtotal' => 1]);
+        app(PaymentService::class)->invoice($order);
+        $this->assertSame('invoice-123', Payment::sole()->invoice_id);
+        Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/v2/invoice') && $r['amount'] === 1);
+    }
+
     public function test_numeric_payment_ids_are_accepted(): void
     {
         Http::swap(new Factory);

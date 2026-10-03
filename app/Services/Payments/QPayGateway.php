@@ -30,7 +30,7 @@ class QPayGateway implements PaymentGateway
     public function createInvoice(Order $order): array
     {
         $this->configured();
-        if (! $order->exists || ! $order->items()->exists() || $order->total_amount < 10) {
+        if (! $order->exists || ! $order->items()->exists() || $order->total_amount < 1) {
             $this->unavailable('invalid_order', safeToRetry: true);
         }
         $callback = config('payments.qpay.callback_url');
