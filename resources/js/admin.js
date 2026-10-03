@@ -119,3 +119,48 @@ document.addEventListener('keydown', event => {
 });
 window.addEventListener('resize', () => { closeMenus(); if (innerWidth >= 768) closeSidebar(); });
 document.addEventListener('scroll', () => menus.filter(menu => menu.open).forEach(positionMenu), true);
+
+// Courier dashboard: tabs (remembered for this browser session) and a gentle auto-refresh so new
+// orders appear without pressing anything. Without JavaScript every section simply stays visible.
+const courierTabs = document.querySelector("[data-courier-tabs]");
+if (courierTabs) {
+    const buttons = [...courierTabs.querySelectorAll("[data-tab]")];
+    const store = { get: () => { try { return sessionStorage.getItem("courier-tab"); } catch { return null; } },
+        set: value => { try { sessionStorage.setItem("courier-tab", value); } catch { /* private mode */ } } };
+    const select = (name, focus = false) => {
+        buttons.forEach(button => {
+            const on = button.dataset.tab === name;
+            button.setAttribute("aria-selected", String(on));
+            button.tabIndex = on ? 0 : -1;
+            document.getElementById(button.getAttribute("aria-controls")).hidden = !on;
+            if (on && focus) button.focus();
+        });
+        store.set(name);
+    };
+    const names = buttons.map(button => button.dataset.tab);
+    const saved = store.get();
+    select(names.includes(saved) ? saved : courierTabs.dataset.default);
+    courierTabs.classList.add("is-ready");
+    buttons.forEach(button => button.addEventListener("click", () => select(button.dataset.tab)));
+    courierTabs.addEventListener("keydown", event => {
+        if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+        const current = names.indexOf(document.activeElement?.dataset.tab);
+        if (current < 0) return;
+        event.preventDefault();
+        select(names[(current + (event.key === "ArrowRight" ? 1 : names.length - 1)) % names.length], true);
+    });
+
+    const refresh = document.querySelector("[data-courier-refresh]");
+    let timer = null;
+    const schedule = () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+            const busy = document.hidden || document.querySelector("dialog[open], form[aria-busy=true]");
+            if (busy) return schedule();
+            window.location.reload();
+        }, 60000);
+    };
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) schedule(); });
+    if (refresh) refresh.textContent = "Хуудас минут тутам автоматаар шинэчлэгдэнэ · " + (now => String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0"))(new Date()) + "-д шинэчилсэн";
+    schedule();
+}
