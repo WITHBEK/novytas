@@ -64,14 +64,13 @@ class AdminOrdersTest extends TestCase
         $this->assertSame(OrderStatus::Delivered, $order->fresh()->order_status);
     }
 
-    public function test_admin_cannot_mark_paid_or_delete_history(): void
+    public function test_admin_cannot_mark_an_order_paid_by_hand(): void
     {
         $order = Order::factory()->create();
         $payment = Payment::factory()->create(['order_id' => $order->id]);
         $this->patchJson('/admin/orders/'.$order->id.'/status', ['order_status' => 'confirmed', 'expected_status' => 'pending', 'payment_status' => 'paid', 'paid_at' => now()->toDateTimeString()])->assertUnprocessable();
         $this->assertSame('pending', $order->fresh()->payment_status);
         $this->assertNull($order->fresh()->paid_at);
-        $this->delete('/admin/orders/'.$order->id)->assertStatus(405);
         $this->patch('/admin/payments/'.$payment->id, ['status' => 'paid'])->assertNotFound();
         $this->assertDatabaseCount('orders', 1);
         $this->assertDatabaseCount('payments', 1);

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Exceptions\PaymentUnavailableException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ListRequest;
 use App\Http\Requests\Admin\OrderStatusRequest;
@@ -38,5 +39,16 @@ class OrderController extends Controller
         $service->update($order, OrderStatus::from($request->validated('order_status')), OrderStatus::from($request->validated('expected_status')));
 
         return to_route('admin.orders.show', $order->id)->with('success', 'Захиалгын төлөв шинэчлэгдлээ.');
+    }
+
+    public function destroy(Order $order, OrderStatusService $service): RedirectResponse
+    {
+        try {
+            $service->delete($order);
+        } catch (PaymentUnavailableException) {
+            return to_route('admin.orders.show', $order->id)->withErrors(['order' => 'QPay нэхэмжлэхийг цуцалж чадсангүй, тиймээс захиалгыг устгаагүй. Хэсэг хүлээгээд дахин оролдоно уу.']);
+        }
+
+        return to_route('admin.orders.index')->with('success', "{$order->order_number} захиалга устгагдлаа.");
     }
 }

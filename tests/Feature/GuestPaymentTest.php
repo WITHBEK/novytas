@@ -2,6 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Contracts\PaymentGateway;
+use App\Exceptions\PaymentUnavailableException;
+use App\Models\Admin;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Product;
@@ -37,6 +40,52 @@ class GuestPaymentTest extends TestCase
         $this->post('/checkout', $data)->assertRedirect();
 
         return [$product, Order::sole(), $data];
+    }
+
+    public function test_admin_deletes_an_unpaid_order_and_its_units_go_back_on_sale(): void
+    {
+        [$product, $order] = $this->pending();
+        $this->assertSame(3, $product->fresh()->stock_quantity);
+        $this->actingAs(Admin::factory()->create(), 'admin')->get('/admin/orders/'.$order->id)->assertOk()->assertSee('Захиалга устгах');
+        $this->delete('/admin/orders/'.$order->id)->assertRedirect('/admin/orders')->assertSessionHas('success');
+        $this->assertModelMissing($order);
+        $this->assertDatabaseCount('order_items', 0);
+        $this->assertDatabaseCount('payments', 0);
+        $this->assertSame(5, $product->fresh()->stock_quantity);
+    }
+
+    public function test_deleting_a_delivered_order_keeps_stock_as_is(): void
+    {
+        [$product, $order] = $this->pending();
+        $this->paid('/payment/'.$order->order_number);
+        $order->fresh()->forceFill(['order_status' => 'delivered', 'delivered_at' => now()])->save();
+        $this->actingAs(Admin::factory()->create(), 'admin')->get('/admin/orders/'.$order->id)->assertSee('ТӨЛӨГДСӨН байна');
+        $this->delete('/admin/orders/'.$order->id)->assertRedirect('/admin/orders');
+        $this->assertModelMissing($order);
+        $this->assertSame(3, $product->fresh()->stock_quantity);
+    }
+
+    public function test_order_is_kept_when_its_open_invoice_cannot_be_cancelled(): void
+    {
+        [$product, $order] = $this->pending();
+        $gateway = new class extends FakeQPayGateway
+        {
+            public function cancelInvoice(Payment $payment): void
+            {
+                throw new PaymentUnavailableException;
+            }
+        };
+        $this->app->instance(PaymentGateway::class, $gateway);
+        $this->actingAs(Admin::factory()->create(), 'admin')->delete('/admin/orders/'.$order->id)->assertSessionHasErrors('order');
+        $this->assertModelExists($order);
+        $this->assertSame(3, $product->fresh()->stock_quantity);
+    }
+
+    public function test_courier_cannot_delete_orders(): void
+    {
+        [, $order] = $this->pending();
+        $this->actingAs(Admin::factory()->courier()->create(), 'admin')->delete('/admin/orders/'.$order->id);
+        $this->assertModelExists($order);
     }
 
     public function test_verified_success_confirms_order_decrements_once_and_clears_cart(): void

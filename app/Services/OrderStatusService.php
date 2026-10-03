@@ -41,6 +41,28 @@ class OrderStatusService
         }
     }
 
+    /**
+     * Removes an order with its items and payment records. An open QPay invoice is closed first (if that
+     * fails nothing is deleted, so the customer can never pay for an order that no longer exists), and
+     * units held for an undelivered order go back on sale.
+     */
+    public function delete(Order $order): void
+    {
+        $payment = $order->payments()->latest('id')->first();
+        if ($payment?->status === PaymentStatus::Pending->value && $payment->invoice_id && $payment->provider === $this->gateway->provider()) {
+            $this->gateway->cancelInvoice($payment);
+        }
+        DB::transaction(function () use ($order) {
+            $locked = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+            if (! in_array($locked->order_status, [OrderStatus::Shipped, OrderStatus::Delivered], true)) {
+                $this->stock->release($locked);
+            }
+            $locked->items()->delete();
+            $locked->payments()->delete();
+            $locked->delete();
+        });
+    }
+
     /** Best effort: if this fails and the customer still pays, the payment is recorded and flagged for refund. */
     private function closeOpenInvoice(Order $order): void
     {

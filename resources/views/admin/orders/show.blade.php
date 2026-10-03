@@ -18,5 +18,9 @@
 </form>
 @endif
 <p class="muted">Үүсгэсэн: {{ $order->created_at->format('Y-m-d H:i') }}<br>Шинэчилсэн: {{ $order->updated_at->format('Y-m-d H:i') }}</p>
+</section>
+<section class="panel"><h2>Захиалга устгах</h2>
+<p class="muted">Захиалга, бараа, төлбөрийн бүртгэлтэй нь бүрмөсөн устгагдана. Хүргээгүй барааны тоо нөөцөд буцна.</p>
+<x-admin.delete :action="route('admin.orders.destroy', $order->id)" :message="$order->isPaid() ? $order->order_number.' захиалга ТӨЛӨГДСӨН байна. Устгавал төлбөрийн бүртгэл ч устна. Үргэлжлүүлэх үү?' : $order->order_number.' захиалгыг устгах уу? Нээлттэй QPay нэхэмжлэх цуцлагдана.'" />
 </section></aside></div>
 @endsection
