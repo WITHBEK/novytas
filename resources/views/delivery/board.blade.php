@@ -21,7 +21,7 @@
         <p class="courier-date">{{ now()->locale('mn')->translatedFormat('Y.m.d, l') }}</p>
         <h1>{{ $hour < 12 ? 'Өглөөний мэнд' : ($hour < 18 ? 'Сайн байна уу' : 'Оройн мэнд') }}, {{ $firstName }}</h1>
         <p class="courier-hero-sub">
-            @if($mine->isNotEmpty()){{ $mine->count() }} хүргэлт хүлээгдэж байна, {{ $onRoad }} нь замдаа.
+            @if($mine->isNotEmpty()){{ $mine->count() }} хүргэлт хүлээгдэж байна{{ $onRoad ? ', '.$onRoad.' нь замдаа' : '' }}.
             @elseif($available->isNotEmpty())Танд {{ $available->count() }} шинэ захиалга авах боломжтой.
             @else Одоогоор шинэ захиалга алга. Амжилт хүсье!@endif
         </p>
@@ -48,7 +48,7 @@
 </section>
 
 <section class="courier-stats" aria-label="Тоон үзүүлэлт">
-    <div class="courier-stat is-mine"><span class="courier-stat-icon"><x-admin.icon name="truck" /></span><div><span>Миний хүргэлт</span><strong>{{ $mine->count() }}</strong><small>{{ $onRoad }} нь замдаа</small></div></div>
+    <div class="courier-stat is-mine"><span class="courier-stat-icon"><x-admin.icon name="truck" /></span><div><span>Миний хүргэлт</span><strong>{{ $mine->count() }}</strong><small>{{ $onRoad ? $onRoad.' нь замдаа' : 'хүргэх захиалга' }}</small></div></div>
     <div class="courier-stat is-pool"><span class="courier-stat-icon"><x-admin.icon name="box" /></span><div><span>Авах боломжтой</span><strong>{{ $available->count() }}</strong><small>хүлээгдэж буй</small></div></div>
     <div class="courier-stat is-done"><span class="courier-stat-icon"><x-admin.icon name="check" /></span><div><span>Өнөөдөр хүргэсэн</span><strong>{{ $doneToday }}</strong><small>захиалга</small></div></div>
     <div class="courier-stat is-month"><span class="courier-stat-icon"><x-admin.icon name="clock" /></span><div><span>Энэ сард</span><strong>{{ $deliveredThisMonth }}</strong><small>хүргэсэн</small></div></div>

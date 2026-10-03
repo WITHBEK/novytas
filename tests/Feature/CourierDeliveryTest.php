@@ -158,6 +158,17 @@ class CourierDeliveryTest extends TestCase
         $this->assertModelExists($admin);
     }
 
+    public function test_dashboard_mentions_orders_on_the_road_only_when_there_are_some(): void
+    {
+        $courier = Admin::factory()->courier()->create();
+        $this->actingAs($courier, 'courier')->get('/delivery')->assertOk()->assertDontSee('0 нь замдаа');
+        $order = $this->paidOrder();
+        $order->forceFill(['courier_id' => $courier->id, 'claimed_at' => now()])->save();
+        $this->get('/delivery')->assertDontSee('нь замдаа');
+        $order->forceFill(['order_status' => 'shipped', 'shipped_at' => now()])->save();
+        $this->get('/delivery')->assertSee('1 нь замдаа');
+    }
+
     public function test_courier_dashboard_shows_today_and_month_totals(): void
     {
         $courier = Admin::factory()->courier()->create(['name' => 'Бат']);
