@@ -49,6 +49,11 @@ class OrderController extends Controller
             return to_route('admin.orders.show', $order->id)->withErrors(['order' => 'QPay нэхэмжлэхийг цуцалж чадсангүй, тиймээс захиалгыг устгаагүй. Хэсэг хүлээгээд дахин оролдоно уу.']);
         }
 
-        return to_route('admin.orders.index')->with('success', "{$order->order_number} захиалга устгагдлаа.");
+        // From a list (orders, dashboard, customer page) stay there; from the order's own page go to the list.
+        $previous = url()->previous();
+        $back = str_starts_with($previous, url('/admin/')) && ! str_contains($previous, '/admin/orders/'.$order->id)
+            ? $previous : route('admin.orders.index');
+
+        return redirect($back)->with('success', "{$order->order_number} захиалга устгагдлаа.");
     }
 }

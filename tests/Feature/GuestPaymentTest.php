@@ -42,6 +42,17 @@ class GuestPaymentTest extends TestCase
         return [$product, Order::sole(), $data];
     }
 
+    public function test_order_can_be_deleted_from_the_list_menu(): void
+    {
+        [$product, $order] = $this->pending();
+        $this->actingAs(Admin::factory()->create(), 'admin');
+        $this->get('/admin/orders')->assertOk()->assertSee('action="'.route('admin.orders.destroy', $order->id).'"', false);
+        $this->from('/admin/orders?order_status=pending')->delete('/admin/orders/'.$order->id)
+            ->assertRedirect('/admin/orders?order_status=pending')->assertSessionHas('success');
+        $this->assertModelMissing($order);
+        $this->assertSame(5, $product->fresh()->stock_quantity);
+    }
+
     public function test_admin_deletes_an_unpaid_order_and_its_units_go_back_on_sale(): void
     {
         [$product, $order] = $this->pending();
