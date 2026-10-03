@@ -286,3 +286,6 @@
 .pay-check{display:grid;gap:8px;justify-items:center;margin:22px 0 6px;text-align:center}
 .pay-check .button{width:100%;max-width:360px;min-height:52px;font-size:16px}
 .pay-check small{color:var(--t-muted);font-size:12px}
+/* Computers (mouse, no touch) cannot open bank apps: hide the deeplink list and enlarge the QR. */
+.pay-desktop-note{display:none;font-size:12px;color:var(--t-muted);margin-top:4px}
+@media (hover:hover) and (pointer:fine){.pay-banks{display:none}.pay-desktop-note{display:block}.pay-qr{text-align:center}.qpay-qr{width:300px;max-width:100%;height:auto;margin-inline:auto}}

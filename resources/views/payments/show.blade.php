@@ -31,7 +31,9 @@
                     @if($invoice['qr_image'] ?? null)
                         <section class="pay-qr" aria-labelledby="pay-qr-title">
                             <h2 id="pay-qr-title">QR код уншуулах</h2>
-                            <p class="pay-hint">Банкны аппынхаа QR уншигчаар уншуулна уу.</p>
+                            <p class="pay-hint">Утсан дээрх банкны аппаа (Хаан, Голомт, ХХБ, SocialPay г.м.) нээж QR уншигчаар уншуулна уу.</p>
+                            {{-- Bank deeplinks only open apps installed on a phone, so computers get the QR alone. --}}
+                            <p class="pay-desktop-note">Банкны аппын товчнууд утсан дээр л ажилладаг тул компьютер дээр зөвхөн QR код харагдана.</p>
                             <img class="qpay-qr" src="{{ $invoice['qr_image'] }}" alt="QPay төлбөрийн QR" width="300" height="300">
                         </section>
                     @elseif($payment->provider === 'qpay')
