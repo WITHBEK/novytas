@@ -39,7 +39,6 @@ Route::middleware('guest.order')->group(function () {
     Route::get('/payment/{order:order_number}/status', [PaymentController::class, 'status'])->middleware('throttle:40,1,payment-status:')->name('payment.status');
     Route::post('/payment/{order:order_number}/check', [PaymentController::class, 'check'])->middleware('throttle:30,1,payment-check:')->block(10, 10)->name('payment.check');
     Route::post('/payment/{order:order_number}/retry', [PaymentController::class, 'retry'])->middleware('throttle:10,1,checkout-payment:')->block(10, 10)->name('payment.retry');
-    Route::post('/payment/{order:order_number}/fake-success', [PaymentController::class, 'simulate'])->middleware('throttle:10,1,checkout-payment:')->block(10, 10)->name('payment.fake-success');
     Route::get('/orders/{order:order_number}/success', [OrderController::class, 'success'])->block(10, 10)->name('orders.success');
 });
 

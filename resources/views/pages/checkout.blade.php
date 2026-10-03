@@ -21,7 +21,6 @@
                 @error($field)<p class="checkout-error" id="error-{{ $field }}">{{ $message }}</p>@enderror
             </div>
             @endforeach
-            @if(config('payments.driver')==='fake' && app()->environment(['local','testing']))<p class="test-payment-note">Тест горим: бодит QPay төлбөр авахгүй.</p>@endif
             <button class="button button-primary" type="submit">Төлбөр төлөх <x-icon name="arrow" /></button>
             <a class="text-link" href="{{ route('cart.index') }}">Сагсаа өөрчлөх</a>
         </form>

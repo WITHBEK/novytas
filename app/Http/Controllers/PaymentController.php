@@ -6,7 +6,6 @@ use App\Exceptions\PaymentUnavailableException;
 use App\Http\Requests\PaymentActionRequest;
 use App\Models\Order;
 use App\Services\CartService;
-use App\Services\Payments\FakeQPayGateway;
 use App\Services\PaymentService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -42,9 +41,9 @@ class PaymentController extends Controller
     }
 
     /**
-     * Polled by the payment page. Normally reads our own record, which the QPay callback updates.
-     * With ?verify=1 (the customer came back from a bank app) it also asks QPay, at most once per
-     * 10 seconds per order, so a missed callback does not leave the customer waiting.
+     * Polled by the payment page with ?verify=1: asks QPay whether the invoice is paid, at most once per
+     * 10 seconds per order, so the order confirms without a button even if the callback is late or lost.
+     * Between QPay checks it answers from our own record, which the callback also updates.
      */
     public function status(Request $request, Order $order, PaymentService $payments): JsonResponse
     {
@@ -61,14 +60,6 @@ class PaymentController extends Controller
             'status' => $order->payment_status,
             'redirect' => $order->isPaid() ? route('orders.success', $order->order_number) : null,
         ]);
-    }
-
-    public function simulate(PaymentActionRequest $request, Order $order, FakeQPayGateway $gateway, PaymentService $payments, CartService $cart): RedirectResponse
-    {
-        abort_unless(app()->environment(['local', 'testing']) && config('payments.driver') === 'fake', 404);
-        $gateway->simulateSuccess($order);
-
-        return $this->result($payments->check($order), $cart);
     }
 
     public function retry(PaymentActionRequest $request, Order $order, PaymentService $payments): RedirectResponse

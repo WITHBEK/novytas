@@ -5,9 +5,9 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Payment;
 use App\Models\Product;
-use Database\Seeders\CatalogDemoSeeder;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Artisan;
+use Tests\Support\CatalogDemoSeeder;
 
 /** Isolated browser fixtures. Never points at the application's local or production database. */
 require __DIR__.'/../../vendor/autoload.php';

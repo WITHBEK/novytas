@@ -6,8 +6,9 @@ use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Product;
 use App\Models\User;
-use App\Services\Payments\FakeQPayGateway;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Testing\TestResponse;
+use Tests\Support\FakeQPayGateway;
 use Tests\TestCase;
 
 class GuestPaymentTest extends TestCase
@@ -17,6 +18,14 @@ class GuestPaymentTest extends TestCase
         parent::setUp();
         // Placing an order requires a signed-in customer.
         $this->actingAs(User::factory()->create());
+    }
+
+    /** QPay reports the payment as paid; it is then confirmed through the real /check route, as in production. */
+    private function paid(string $url): TestResponse
+    {
+        app(FakeQPayGateway::class)->simulateSuccess(Order::where('order_number', basename($url))->sole());
+
+        return $this->post($url.'/check');
     }
 
     private function pending(): array
@@ -37,7 +46,7 @@ class GuestPaymentTest extends TestCase
         $this->get($url)->assertOk()->assertSee('FAKE-NV-')->assertDontSee('fake_receipt');
         $this->post($url.'/check')->assertRedirect($url);
         $this->assertSame('pending', $order->fresh()->payment_status);
-        $this->post($url.'/fake-success')->assertRedirect('/orders/'.$order->order_number.'/success')->assertSessionMissing('cart.items');
+        $this->paid($url)->assertRedirect('/orders/'.$order->order_number.'/success')->assertSessionMissing('cart.items');
         $paidAt = $order->fresh()->paid_at->toISOString();
         $this->assertSame('confirmed', $order->fresh()->order_status->value);
         $this->assertSame('paid', $order->fresh()->payment_status);
@@ -45,7 +54,7 @@ class GuestPaymentTest extends TestCase
         $this->assertNotNull(Payment::sole()->verified_at);
         $this->assertSame(3, $product->fresh()->stock_quantity);
         $this->travel(1)->hours();
-        $this->post($url.'/fake-success')->assertRedirect();
+        $this->paid($url)->assertRedirect();
         $this->post($url.'/check')->assertRedirect();
         $this->post('/checkout', $data)->assertRedirect('/orders/'.$order->order_number.'/success');
         $this->assertSame($paidAt, $order->fresh()->paid_at->toISOString());
@@ -85,7 +94,7 @@ class GuestPaymentTest extends TestCase
         [$product, $order] = $this->pending();
         $this->assertSame(3, $product->fresh()->stock_quantity);
         $product->update(['stock_quantity' => 0]);
-        $this->post('/payment/'.$order->order_number.'/fake-success')->assertRedirect('/orders/'.$order->order_number.'/success');
+        $this->paid('/payment/'.$order->order_number)->assertRedirect('/orders/'.$order->order_number.'/success');
         $this->assertSame(0, $product->fresh()->stock_quantity);
         $this->assertSame('committed', $order->fresh()->stock_state);
         $this->assertSame('confirmed', $order->fresh()->order_status->value);
@@ -97,7 +106,7 @@ class GuestPaymentTest extends TestCase
         [$product, $order] = $this->pending();
         $order->forceFill(['stock_state' => null])->save();
         $product->update(['stock_quantity' => 1]);
-        $this->post('/payment/'.$order->order_number.'/fake-success')->assertRedirect('/orders/'.$order->order_number.'/success');
+        $this->paid('/payment/'.$order->order_number)->assertRedirect('/orders/'.$order->order_number.'/success');
         $this->assertSame(1, $product->fresh()->stock_quantity);
         $this->assertSame('paid', $order->fresh()->payment_status);
         $this->assertSame('paid', Payment::sole()->status);
@@ -148,7 +157,6 @@ class GuestPaymentTest extends TestCase
     {
         [, $order] = $this->pending();
         $this->app->instance('env', 'local');
-        $this->post('/payment/'.$order->order_number.'/fake-success')->assertStatus(419);
         $this->post('/payment/'.$order->order_number.'/check')->assertStatus(419);
     }
 
@@ -156,7 +164,7 @@ class GuestPaymentTest extends TestCase
     {
         [$product, $order] = $this->pending();
         $this->patch('/cart/'.$product->id, ['quantity' => 1])->assertRedirect();
-        $this->post('/payment/'.$order->order_number.'/fake-success')->assertRedirect();
+        $this->paid('/payment/'.$order->order_number)->assertRedirect();
         $this->assertSame(1, session('cart.items.'.$product->id));
     }
 
@@ -167,7 +175,7 @@ class GuestPaymentTest extends TestCase
         $other = Product::factory()->create(['stock_quantity' => 0]);
         $order->items()->create(['product_id' => $other->id, 'product_name' => $other->name,
             'unit_price' => 0, 'quantity' => 1, 'subtotal' => 0]);
-        $this->post('/payment/'.$order->order_number.'/fake-success')->assertRedirect();
+        $this->paid('/payment/'.$order->order_number)->assertRedirect();
         $this->assertSame(3, $product->fresh()->stock_quantity);
         $this->assertSame(0, $other->fresh()->stock_quantity);
         $this->assertSame('stock_shortage', $order->fresh()->attention_reason);
@@ -177,7 +185,7 @@ class GuestPaymentTest extends TestCase
     {
         [$product, $order] = $this->pending();
         $order->update(['order_status' => 'cancelled']);
-        $this->post('/payment/'.$order->order_number.'/fake-success')->assertRedirect();
+        $this->paid('/payment/'.$order->order_number)->assertRedirect();
         $this->assertSame('paid', $order->fresh()->payment_status);
         $this->assertSame('cancelled', $order->fresh()->order_status->value);
         $this->assertSame('paid_after_cancel', $order->fresh()->attention_reason);

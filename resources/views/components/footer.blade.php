@@ -11,7 +11,4 @@
         </div>
     </div>
     <div class="container footer-bottom"><span>© {{ date('Y') }} {{ config('storefront.company.name') }} ({{ config('storefront.company.name_en') }}). Бүх эрх хуулиар хамгаалагдсан.</span><span>Эрүүл мэнд • Итгэл • Хамтын ажиллагаа</span></div>
-    @if(app()->environment('local'))
-        <div class="demo-note">Local preview · Жишээ каталогийн нэр, үнэ, зураг нь бодит борлуулалтын санал биш.</div>
-    @endif
 </footer>

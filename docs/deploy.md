@@ -70,7 +70,7 @@ composer install --no-dev --optimize-autoloader
 npm ci && npm run build
 cp .env.example .env && php artisan key:generate   # дараа нь .env-ийг 3-р хэсгийн дагуу засна
 php artisan migrate --force
-php artisan db:seed --force        # Happy Noz бүтээгдэхүүнүүд (далд, үнэ 0), demo бараа орохгүй
+php artisan db:seed --force        # Happy Noz бүтээгдэхүүнүүд (далд, үнэ 0)
 php artisan storage:link
 php artisan config:cache && php artisan route:cache && php artisan view:cache
 php artisan admin:create          # анхны админ хэрэглэгч

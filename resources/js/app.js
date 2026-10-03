@@ -165,8 +165,9 @@ if (navSlider) {
 }
 
 
-// Payment page: watch for the QPay callback to mark the order paid, and ask QPay directly when the
-// customer returns from a bank app. Pauses while the tab is hidden; stops after 20 minutes.
+// Payment page: ask QPay on every poll whether the invoice is paid (the server calls QPay at most once
+// per 10 seconds per order), so the order confirms on its own even if the callback is late or lost.
+// Pauses while the tab is hidden, checks at once on return from a bank app; stops after 20 minutes.
 const paymentPoll = document.querySelector("[data-payment-poll]");
 if (paymentPoll) {
     const url = paymentPoll.dataset.paymentPoll;
@@ -197,7 +198,7 @@ if (paymentPoll) {
     };
     const schedule = delay => {
         clearTimeout(timer);
-        if (!document.hidden && Date.now() < stopAt) timer = setTimeout(() => check(), delay);
+        if (!document.hidden && Date.now() < stopAt) timer = setTimeout(() => check(true), delay);
     };
     document.addEventListener("visibilitychange", () => {
         if (document.hidden) clearTimeout(timer);

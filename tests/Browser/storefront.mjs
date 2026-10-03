@@ -269,7 +269,9 @@ try {
     state = await fixture("state");
     assert.equal(state.payment_status, "pending");
     assert.equal(state.stock, 9);
-    await evaluate('[...document.forms].find(form=>form.action.endsWith("/fake-success")).requestSubmit()');
+    await evaluate('(()=>{const f=document.createElement("form");f.method="POST";f.action=location.pathname+"/test-paid";const t=document.createElement("input");t.type="hidden";t.name="_token";t.value=document.querySelector("input[name=_token]").value;f.append(t);document.body.append(f);f.submit();})()');
+    await until('document.readyState==="complete" && (location.pathname.endsWith("/success") || !!document.querySelector(".payment-panel"))');
+    await evaluate('[...document.forms].find(form=>form.action.endsWith("/check"))?.requestSubmit()');
     await until('location.pathname.endsWith("/success") && document.readyState === "complete" && !!document.querySelector(".confirmation-heading")');
     assert(await evaluate('document.body.textContent.includes("Browser Guest Checkout")'));
     assert.equal(await evaluate('document.querySelector(".cart-count")?.textContent || "0"'), "0");

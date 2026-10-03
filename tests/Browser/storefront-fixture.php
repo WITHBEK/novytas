@@ -2,9 +2,9 @@
 
 use App\Models\Order;
 use App\Models\Product;
-use Database\Seeders\CatalogDemoSeeder;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Artisan;
+use Tests\Support\CatalogDemoSeeder;
 
 /** Browser-only fixtures and readback, restricted to this harness's temporary database. */
 require __DIR__.'/../../vendor/autoload.php';

@@ -1,6 +1,6 @@
 <?php
 
-namespace Database\Seeders;
+namespace Tests\Support;
 
 use App\Models\Brand;
 use App\Models\Category;
@@ -9,6 +9,7 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
+/** Sample catalog used only by the test suite and browser harness; never seeded into a real database. */
 class CatalogDemoSeeder extends Seeder
 {
     public function run(): void

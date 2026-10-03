@@ -11,10 +11,6 @@
         <div class="payment-amount"><x-price :amount="$order->total_amount" /></div>
         @if($payment)
             <p class="invoice-reference">Нэхэмжлэх: {{ $payment->invoice_id }}</p>
-            @if($payment->provider==='fake_qpay')
-                <div class="fake-qr" role="img" aria-label="Тест төлбөрийн placeholder. Банкны QR биш."><span>DEMO</span></div>
-                <p class="test-payment-note">Fake QPay · зөвхөн туршилтын горим. Энэ нь банкны QR биш, бодит мөнгө шилжүүлэхгүй.</p>
-            @endif
             @if($payment->status === 'pending' && $order->order_status !== \App\OrderStatus::Cancelled)
                 {{-- Phones show bank apps first (a QR on the same screen cannot be scanned); computers show the QR first. --}}
                 <div class="pay-methods">
@@ -49,12 +45,9 @@
             @endif
             @if($payment->status==='pending' && $order->order_status !== \App\OrderStatus::Cancelled)
                 <form method="POST" action="{{ route('payment.check',$order->order_number) }}" data-lock-submit>@csrf<button class="button button-primary">Төлбөр шалгах</button></form>
-                @if(app()->environment(['local','testing']) && config('payments.driver')==='fake' && $payment->provider==='fake_qpay')
-                    <form method="POST" action="{{ route('payment.fake-success',$order->order_number) }}" data-lock-submit>@csrf<button class="button button-outline">Тест төлбөр амжилттай болгох</button></form>
-                @endif
             @endif
         @else<p>Нэхэмжлэх үүсээгүй байна. Төлбөрийн үйлчилгээ боломжтой болмогц дахин оролдоно уу.</p>@endif
-        @if((!$payment || ($payment->metadata['invoice_state'] ?? null) === 'retryable' || ($payment->provider === 'fake_qpay' && in_array($payment->status,['failed','expired']))) && $order->order_status !== \App\OrderStatus::Cancelled)
+        @if((!$payment || ($payment->metadata['invoice_state'] ?? null) === 'retryable' || (in_array($payment->status,['failed','expired']) && app(\App\Contracts\PaymentGateway::class)->canReplaceInvoice())) && $order->order_status !== \App\OrderStatus::Cancelled)
             <form method="POST" action="{{ route('payment.retry',$order->order_number) }}" data-lock-submit>@csrf<button class="button button-primary">Төлбөр дахин үүсгэх</button></form>
         @endif
         @if($order->order_status === \App\OrderStatus::Cancelled)

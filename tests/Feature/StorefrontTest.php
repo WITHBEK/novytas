@@ -7,9 +7,9 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\User;
-use Database\Seeders\CatalogDemoSeeder;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\CatalogDemoSeeder;
 use Tests\TestCase;
 
 class StorefrontTest extends TestCase

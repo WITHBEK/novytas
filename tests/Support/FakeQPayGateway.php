@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services\Payments;
+namespace Tests\Support;
 
 use App\Contracts\PaymentGateway;
 use App\Exceptions\PaymentUnavailableException;
@@ -10,6 +10,7 @@ use App\PaymentStatus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
+/** Test-only stand-in for QPay: never part of the application, bound only by the test suite and browser harness. */
 class FakeQPayGateway implements PaymentGateway
 {
     public function provider(): string
@@ -29,7 +30,7 @@ class FakeQPayGateway implements PaymentGateway
 
     private function ensureEnabled(): void
     {
-        if (! app()->environment(['local', 'testing']) || config('payments.driver') !== 'fake') {
+        if (! app()->environment('testing') || config('payments.driver') !== 'fake') {
             throw new PaymentUnavailableException;
         }
     }

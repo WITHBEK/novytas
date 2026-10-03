@@ -10,7 +10,6 @@ use App\Models\OrderItem;
 use App\Models\Payment;
 use App\Models\Product;
 use App\Models\User;
-use App\Services\Payments\FakeQPayGateway;
 use App\Services\Payments\QPayGateway;
 use App\Services\PaymentService;
 use Illuminate\Http\Client\Factory;
@@ -20,6 +19,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\FakeQPayGateway;
 use Tests\TestCase;
 
 class QPayIntegrationTest extends TestCase
