@@ -59,4 +59,29 @@ class CourierController extends Controller
 
         return to_route('admin.couriers.index')->with('success', $active ? 'Хүргэгчийг идэвхжүүллээ.' : 'Хүргэгчийг идэвхгүй болголоо. Гараагүй захиалгууд нь буцаж хүлээгдэж буй болсон.');
     }
+
+    /**
+     * Removes a courier account. Orders still on the road must be finished first; orders taken but not
+     * yet out go back to the pool. Delivered orders keep their history without the courier link.
+     */
+    public function destroy(Admin $courier): RedirectResponse
+    {
+        abort_unless($courier->isCourier(), 404);
+        $deleted = DB::transaction(function () use ($courier) {
+            $locked = Admin::whereKey($courier->id)->lockForUpdate()->firstOrFail();
+            if (Order::where('courier_id', $locked->id)->where('order_status', OrderStatus::Shipped)->lockForUpdate()->exists()) {
+                return false;
+            }
+            Order::where('courier_id', $locked->id)
+                ->whereIn('order_status', array_map(fn ($status) => $status->value, DeliveryService::READY))
+                ->update(['courier_id' => null, 'claimed_at' => null]);
+            $locked->delete();
+
+            return true;
+        });
+
+        return $deleted
+            ? to_route('admin.couriers.index')->with('success', "{$courier->name} хүргэгчийг устгалаа. Гараагүй захиалгууд нь бусад хүргэгчид шилжлээ.")
+            : to_route('admin.couriers.index')->withErrors(['courier' => "{$courier->name} хүргэлтэд гарсан захиалгатай байна. Хүргэж дууссаны дараа устгана уу."]);
+    }
 }

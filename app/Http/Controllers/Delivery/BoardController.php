@@ -31,6 +31,8 @@ class BoardController extends Controller
                 ->with($items)->oldest('claimed_at')->get(['id', 'order_number', 'delivery_address', 'phone', 'order_status', 'courier_id']),
             'deliveredToday' => Order::where('courier_id', $me->id)->where('order_status', OrderStatus::Delivered)
                 ->where('delivered_at', '>=', today())->with($items)->latest('delivered_at')->get(['id', 'order_number', 'delivery_address', 'delivered_at']),
+            'deliveredThisMonth' => Order::where('courier_id', $me->id)->where('order_status', OrderStatus::Delivered)
+                ->where('delivered_at', '>=', now()->startOfMonth())->count(),
         ]);
     }
 

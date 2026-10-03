@@ -30,6 +30,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('couriers', [Admin\CourierController::class, 'index'])->name('couriers.index');
         Route::post('couriers', [Admin\CourierController::class, 'store'])->name('couriers.store');
         Route::patch('couriers/{courier}/status', [Admin\CourierController::class, 'update'])->whereNumber('courier')->name('couriers.status');
+        Route::delete('couriers/{courier}', [Admin\CourierController::class, 'destroy'])->whereNumber('courier')->name('couriers.destroy');
         // Deliveries: admins watch and confirm; couriers work at /delivery.
         Route::get('deliveries', [Admin\DeliveryController::class, 'index'])->name('deliveries.index');
         Route::post('deliveries/{order}/confirm', [Admin\DeliveryController::class, 'confirm'])->whereNumber('order')->name('deliveries.confirm');

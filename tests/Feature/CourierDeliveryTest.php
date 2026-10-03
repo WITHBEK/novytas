@@ -124,6 +124,49 @@ class CourierDeliveryTest extends TestCase
         $this->get('/admin/deliveries?view=bogus')->assertSessionHasErrors('view');
     }
 
+    public function test_admin_deletes_a_courier_and_their_waiting_orders_return_to_the_pool(): void
+    {
+        $courier = Admin::factory()->courier()->create(['name' => 'Бат']);
+        $taken = $this->paidOrder();
+        $taken->forceFill(['courier_id' => $courier->id, 'claimed_at' => now()])->save();
+        $delivered = $this->paidOrder();
+        $delivered->forceFill(['courier_id' => $courier->id, 'order_status' => 'delivered', 'delivered_at' => now()])->save();
+
+        $this->actingAs(Admin::factory()->create(), 'admin')->get('/admin/couriers')->assertOk()->assertSee('хүргэгчийг бүрмөсөн устгах уу');
+        $this->delete('/admin/couriers/'.$courier->id)->assertRedirect('/admin/couriers')->assertSessionHas('success');
+        $this->assertModelMissing($courier);
+        $this->assertNull($taken->fresh()->courier_id);
+        $this->assertNull($taken->fresh()->claimed_at);
+        $this->assertSame('delivered', $delivered->fresh()->order_status->value);
+    }
+
+    public function test_courier_with_an_order_on_the_road_is_not_deleted(): void
+    {
+        $courier = Admin::factory()->courier()->create();
+        $order = $this->paidOrder();
+        $order->forceFill(['courier_id' => $courier->id, 'order_status' => 'shipped', 'shipped_at' => now()])->save();
+
+        $this->actingAs(Admin::factory()->create(), 'admin')->delete('/admin/couriers/'.$courier->id)->assertSessionHasErrors('courier');
+        $this->assertModelExists($courier);
+        $this->assertSame($courier->id, $order->fresh()->courier_id);
+    }
+
+    public function test_only_couriers_can_be_deleted_from_the_courier_list(): void
+    {
+        $admin = Admin::factory()->create();
+        $this->actingAs(Admin::factory()->create(), 'admin')->delete('/admin/couriers/'.$admin->id)->assertNotFound();
+        $this->assertModelExists($admin);
+    }
+
+    public function test_courier_dashboard_shows_today_and_month_totals(): void
+    {
+        $courier = Admin::factory()->courier()->create(['name' => 'Бат']);
+        $order = $this->paidOrder();
+        $order->forceFill(['courier_id' => $courier->id, 'order_status' => 'delivered', 'delivered_at' => now()])->save();
+        $this->actingAs($courier, 'courier')->get('/delivery')->assertOk()
+            ->assertSee('Бат')->assertSee('Өнөөдөр хүргэсэн')->assertSee('Энэ сард')->assertSee($order->order_number);
+    }
+
     public function test_admin_manages_couriers_and_blocking_frees_their_orders(): void
     {
         $this->actingAs(Admin::factory()->create(), 'admin');
